@@ -1,7 +1,12 @@
-import adapter from '@sveltejs/adapter-node';
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-	plugins: [sveltekit({ adapter: adapter(), alias: { $lib: 'src/lib' } })]
+	plugins: [
+		sveltekit({
+			adapter: adapter({ fallback: '404.html', strict: true }),
+			alias: { $lib: 'src/lib' }
+		})
+	]
 });

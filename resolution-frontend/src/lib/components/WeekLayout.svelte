@@ -1,25 +1,18 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import PlatformBackground from '$lib/components/PlatformBackground.svelte';
-	import SvelteMarkdown from 'svelte-marked';
 	import Icon from '$lib/components/Icon.svelte';
+	import { PATHWAY_INFO } from '$lib/pathways';
 
 	interface Props {
 		pathwayId: string;
 		weekNumber: number;
 		title: string;
-		content: string;
-		renderers?: Record<string, any>;
-		footer?: Snippet;
+		html: string;
 	}
 
-	import { PATHWAY_INFO } from '$lib/pathways';
+	let { pathwayId, weekNumber, title, html }: Props = $props();
 
-	let { pathwayId, weekNumber, title, content, renderers = {}, footer }: Props = $props();
-
-	const pathwayInfo = PATHWAY_INFO;
-
-	const pathway = $derived(pathwayInfo[pathwayId]);
+	const pathway = $derived(PATHWAY_INFO[pathwayId]);
 </script>
 
 <svelte:head>
@@ -28,7 +21,7 @@
 
 <PlatformBackground>
 	<div class="week-container">
-		<a href="/app/pathway/{pathwayId.toLowerCase()}" class="back-link">
+		<a href="/pathway#{pathwayId.toLowerCase()}" class="back-link">
 			<Icon icon="back" alt="Back" size={20} />
 			Back to {pathway.label}
 		</a>
@@ -36,16 +29,12 @@
 		<article class="content-wrapper">
 			<header>
 				<div class="week-badge" style="background: #{pathway.color}">Week {weekNumber}</div>
-				<h1>{title}</h1>
+				<h1>{title || `Week ${weekNumber}`}</h1>
 			</header>
 
 			<div class="prose">
-				<SvelteMarkdown source={content} {renderers} />
+				{@html html}
 			</div>
-
-			{#if footer}
-				{@render footer()}
-			{/if}
 		</article>
 	</div>
 </PlatformBackground>
@@ -170,6 +159,30 @@
 		max-width: 100%;
 		border-radius: 8px;
 		margin: 1rem 0;
+	}
+
+	.prose :global(iframe) {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		border: 0;
+		border-radius: 8px;
+	}
+
+	.prose :global(summary) {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	.prose :global(table) {
+		border-collapse: collapse;
+		margin: 0 0 1rem 0;
+	}
+
+	.prose :global(th),
+	.prose :global(td) {
+		border: 1px solid #e0e0e0;
+		padding: 0.375rem 0.75rem;
 	}
 
 	.prose :global(hr) {

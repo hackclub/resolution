@@ -1,5 +1,6 @@
 <script lang="ts">
 	import InitialPage from '$lib/components/InitialPage.svelte';
+	import WrappedNote from '$lib/components/WrappedNote.svelte';
 </script>
 
 <svelte:head>
@@ -13,8 +14,8 @@
 <div class="page-container">
 	<InitialPage
 		heroDescription="Join your club's weekly meetings. Work on guided lessons together. Earn cool prizes and free food. Starts March 23."
-		ctaText="JOIN YOUR CLUB"
-		ctaHref="/api/auth/login"
+		ctaText="SEE THE CURRICULUM"
+		ctaHref="/pathway"
 		showSteps={true}
 		showFaq={true}
 		steps={[
@@ -58,7 +59,11 @@
 					'Life happens! Try to make it to as many meetings as you can. You can still work on lessons outside of meetings to stay on track.'
 			}
 		]}
-	/>
+	>
+		{#snippet notice()}
+			<WrappedNote />
+		{/snippet}
+	</InitialPage>
 </div>
 
 <style>

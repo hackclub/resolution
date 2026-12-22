@@ -1,5 +1,6 @@
 <script lang="ts">
 	import InitialPage from '$lib/components/InitialPage.svelte';
+	import WrappedNote from '$lib/components/WrappedNote.svelte';
 </script>
 
 <svelte:head>
@@ -9,8 +10,8 @@
 <div class="page-container">
 	<InitialPage
 		heroDescription="Choose your challenge and ship every week. Earn prizes each week, and a giant prize if you stay til the end."
-		ctaText="START BUILDING"
-		ctaHref="/api/auth/login"
+		ctaText="SEE THE CURRICULUM"
+		ctaHref="/pathway"
 		showSteps={true}
 		showFaq={true}
 		steps={[
@@ -54,7 +55,11 @@
 					"Complete workshops to earn points. More ships = more prizes. We'll announce specific prizes before the program starts. Think stickers, hardware, and bragging rights."
 			}
 		]}
-	/>
+	>
+		{#snippet notice()}
+			<WrappedNote />
+		{/snippet}
+	</InitialPage>
 </div>
 
 <style>

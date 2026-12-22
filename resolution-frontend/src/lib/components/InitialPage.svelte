@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { Step, FAQ } from '$lib/types';
 	import heroBg from '$lib/assets/hero_bg.avif';
 	import darkBg from '$lib/assets/dark_bg.webp';
@@ -17,12 +18,13 @@
 		faqs?: FAQ[];
 		showSteps?: boolean;
 		showFaq?: boolean;
+		notice?: Snippet;
 	}
 
 	let {
 		heroDescription = 'Ship every week. Earn prizes. Most people quit. Will you be different?',
 		ctaText = "I'M INSPIRED",
-		ctaHref = '/rsvp',
+		ctaHref = '/pathway',
 		steps = [
 			{ title: 'Step 1', description: 'asfdskfhsdsdfasdfsdafdsdsfasdfsdaf' },
 			{ title: 'Step 2', description: 'asfdskfhsdsdfasdfsdafdsdsfasdfsdaf' },
@@ -36,7 +38,8 @@
 			{ question: 'Question 5' }
 		],
 		showSteps = false,
-		showFaq = false
+		showFaq = false,
+		notice
 	}: Props = $props();
 
 	let openFaqIndex = $state<number | null>(null);
@@ -72,6 +75,8 @@
 			</div>
 		</div>
 	</section>
+
+	{@render notice?.()}
 
 	<!-- STEPS SECTION -->
 	{#if showSteps}
