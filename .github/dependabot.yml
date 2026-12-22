@@ -18,10 +18,6 @@ updates:
     groups:
       bun:
         patterns: ['*']
-  - package-ecosystem: docker
-    directory: /resolution-frontend
-    schedule:
-      interval: weekly
   - package-ecosystem: github-actions
     directory: /
     schedule:
