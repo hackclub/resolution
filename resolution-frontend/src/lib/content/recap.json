@@ -1,0 +1,14 @@
+{
+	"participants": 1438,
+	"pathwaySignups": 3867,
+	"byPathway": {
+		"PYTHON": 596,
+		"GENERAL_CODING": 686,
+		"DESIGN": 553,
+		"HARDWARE": 1078,
+		"GAME_DEV": 504,
+		"RUST": 450
+	},
+	"referralSignups": 916,
+	"publishedWeeks": 42
+}
