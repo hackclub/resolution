@@ -18,7 +18,7 @@ defaults:
 
 jobs:
   check:
-    name: Lint, typecheck, test
+    name: Lint and typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -30,7 +30,6 @@ jobs:
       - run: bun run format:check
       - run: bun run knip
       - run: bun run check
-      - run: bun run test
 
   build:
     name: Docker build

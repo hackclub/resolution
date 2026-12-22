@@ -11,13 +11,6 @@ updates:
       # sveltekit's typescript 7 sync needs bun 1.5, the dhi bun image is still 1.4
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
-  - package-ecosystem: bun
-    directory: /slack-bot
-    schedule:
-      interval: weekly
-    groups:
-      bun:
-        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
