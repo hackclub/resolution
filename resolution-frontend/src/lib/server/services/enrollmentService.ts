@@ -3,7 +3,6 @@ import { programEnrollment, programSeason, user } from '../db/schema';
 import { eq, and } from 'drizzle-orm';
 
 export type ProgramRole = 'PARTICIPANT' | 'AMBASSADOR';
-export type EnrollmentStatus = 'ACTIVE' | 'DROPPED' | 'COMPLETED';
 
 export type ProgramEnrollment = typeof programEnrollment.$inferSelect;
 
@@ -47,14 +46,16 @@ export const EnrollmentService = {
 		});
 
 		if (existing) {
-			const [updated] = await db.update(programEnrollment)
+			const [updated] = await db
+				.update(programEnrollment)
 				.set({ status: 'ACTIVE' })
 				.where(eq(programEnrollment.id, existing.id))
 				.returning();
 			return updated;
 		}
 
-		const [created] = await db.insert(programEnrollment)
+		const [created] = await db
+			.insert(programEnrollment)
 			.values({
 				userId,
 				seasonId: season.id,
@@ -93,14 +94,16 @@ export const EnrollmentService = {
 		});
 
 		if (existing) {
-			const [updated] = await db.update(programEnrollment)
+			const [updated] = await db
+				.update(programEnrollment)
 				.set({ status: 'ACTIVE' })
 				.where(eq(programEnrollment.id, existing.id))
 				.returning();
 			return updated;
 		}
 
-		const [created] = await db.insert(programEnrollment)
+		const [created] = await db
+			.insert(programEnrollment)
 			.values({
 				userId: foundUser.id,
 				seasonId: season.id,
@@ -122,10 +125,7 @@ export const EnrollmentService = {
 		if (!season) throw new Error(`Season not found: ${seasonSlug}`);
 
 		return db.query.programEnrollment.findMany({
-			where: and(
-				eq(programEnrollment.userId, userId),
-				eq(programEnrollment.seasonId, season.id)
-			)
+			where: and(eq(programEnrollment.userId, userId), eq(programEnrollment.seasonId, season.id))
 		});
 	},
 
@@ -191,7 +191,8 @@ export const EnrollmentService = {
 
 		if (!existing) return null;
 
-		const [updated] = await db.update(programEnrollment)
+		const [updated] = await db
+			.update(programEnrollment)
 			.set({ status: 'DROPPED' })
 			.where(eq(programEnrollment.id, existing.id))
 			.returning();

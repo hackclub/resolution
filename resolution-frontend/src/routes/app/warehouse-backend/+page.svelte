@@ -115,13 +115,36 @@
 					{#if editingCategoryId === cat.id}
 						<tr>
 							<td colspan="3">
-								<form method="POST" action="?/updateCategory" use:enhance={() => { return async ({ update }) => { await update(); cancelEditCategory(); }; }}>
+								<form
+									method="POST"
+									action="?/updateCategory"
+									use:enhance={() => {
+										return async ({ update }) => {
+											await update();
+											cancelEditCategory();
+										};
+									}}
+								>
 									<input type="hidden" name="id" value={cat.id} />
 									<div class="inline-edit-row">
-										<input type="text" name="name" bind:value={editCategoryName} required class="input" />
-										<input type="number" name="sortOrder" bind:value={editCategorySortOrder} required class="input input-sm" />
+										<input
+											type="text"
+											name="name"
+											bind:value={editCategoryName}
+											required
+											class="input"
+										/>
+										<input
+											type="number"
+											name="sortOrder"
+											bind:value={editCategorySortOrder}
+											required
+											class="input input-sm"
+										/>
 										<button type="submit" class="btn btn-primary">Save</button>
-										<button type="button" class="btn btn-secondary" onclick={cancelEditCategory}>Cancel</button>
+										<button type="button" class="btn btn-secondary" onclick={cancelEditCategory}>
+											Cancel
+										</button>
 									</div>
 								</form>
 							</td>
@@ -131,8 +154,19 @@
 							<td>{cat.name}</td>
 							<td>{cat.sortOrder}</td>
 							<td class="actions-cell">
-								<button class="btn btn-primary btn-sm" onclick={() => startEditCategory(cat)}>Edit</button>
-								<form method="POST" action="?/deleteCategory" onsubmit={(e) => { if (!confirm('Are you sure you want to delete this category?')) e.preventDefault(); }} use:enhance class="inline-form">
+								<button class="btn btn-primary btn-sm" onclick={() => startEditCategory(cat)}>
+									Edit
+								</button>
+								<form
+									method="POST"
+									action="?/deleteCategory"
+									onsubmit={(e) => {
+										if (!confirm('Are you sure you want to delete this category?'))
+											e.preventDefault();
+									}}
+									use:enhance
+									class="inline-form"
+								>
 									<input type="hidden" name="id" value={cat.id} />
 									<button type="submit" class="btn btn-danger btn-sm">Delete</button>
 								</form>
@@ -193,7 +227,10 @@
 									<tr>
 										<td class="item-photo">
 											{#if item.imageUrl}
-												<button class="photo-thumb-btn" onclick={() => (expandedImage = item.imageUrl)}>
+												<button
+													class="photo-thumb-btn"
+													onclick={() => (expandedImage = item.imageUrl)}
+												>
 													<img src={item.imageUrl} alt={item.name} class="photo-thumb" />
 												</button>
 											{:else}
@@ -212,8 +249,19 @@
 										<td>{formatCost(item.costCents)}</td>
 										<td>{item.quantity}</td>
 										<td class="actions-cell">
-											<button class="btn btn-primary btn-sm" onclick={() => startEditItem(item)}>Edit</button>
-											<form method="POST" action="?/deleteItem" onsubmit={(e) => { if (!confirm('Are you sure you want to delete this item?')) e.preventDefault(); }} use:enhance class="inline-form">
+											<button class="btn btn-primary btn-sm" onclick={() => startEditItem(item)}>
+												Edit
+											</button>
+											<form
+												method="POST"
+												action="?/deleteItem"
+												onsubmit={(e) => {
+													if (!confirm('Are you sure you want to delete this item?'))
+														e.preventDefault();
+												}}
+												use:enhance
+												class="inline-form"
+											>
 												<input type="hidden" name="id" value={item.id} />
 												<button type="submit" class="btn btn-danger btn-sm">Delete</button>
 											</form>
@@ -234,7 +282,16 @@
 	<div class="modal-backdrop">
 		<div class="modal card">
 			<h3 class="form-heading">Edit Item</h3>
-			<form method="POST" action="?/updateItem" use:enhance={() => { return async ({ update }) => { await update(); cancelEditItem(); }; }}>
+			<form
+				method="POST"
+				action="?/updateItem"
+				use:enhance={() => {
+					return async ({ update }) => {
+						await update();
+						cancelEditItem();
+					};
+				}}
+			>
 				<input type="hidden" name="id" value={editingItemId} />
 				<div class="form-grid">
 					<label>
@@ -279,15 +336,33 @@
 					</label>
 					<label>
 						<span class="label-text">Weight (grams)</span>
-						<input type="number" name="weightGrams" bind:value={editItem.weightGrams} class="input" />
+						<input
+							type="number"
+							name="weightGrams"
+							bind:value={editItem.weightGrams}
+							class="input"
+						/>
 					</label>
 					<label>
 						<span class="label-text">Cost ($)</span>
-						<input type="number" name="costDollars" step="0.01" bind:value={editItem.costDollars} class="input" />
+						<input
+							type="number"
+							name="costDollars"
+							step="0.01"
+							bind:value={editItem.costDollars}
+							class="input"
+						/>
 					</label>
 					<label>
 						<span class="label-text">HS Code</span>
-						<input type="text" name="hsCode" bind:value={editItem.hsCode} required class="input" placeholder="e.g. 6109.10" />
+						<input
+							type="text"
+							name="hsCode"
+							bind:value={editItem.hsCode}
+							required
+							class="input"
+							placeholder="e.g. 6109.10"
+						/>
 					</label>
 					<label>
 						<span class="label-text">Quantity</span>

@@ -1,5 +1,3 @@
-import { env } from '$env/dynamic/private';
-
 const HCB_BASE_URL = 'https://hcb.hackclub.com/api/v4';
 const HCB_TOKEN_URL = 'https://hcb.hackclub.com/api/v4/oauth/token';
 const REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
@@ -39,16 +37,18 @@ async function getAccessToken(): Promise<string> {
 }
 
 async function refreshAccessToken(): Promise<string> {
-	const clientId = env.HCB_CLIENT_ID;
-	const clientSecret = env.HCB_CLIENT_SECRET;
-	const refreshToken = cachedRefreshToken || env.HCB_REFRESH_TOKEN;
+	const clientId = process.env.HCB_CLIENT_ID;
+	const clientSecret = process.env.HCB_CLIENT_SECRET;
+	const refreshToken = cachedRefreshToken || process.env.HCB_REFRESH_TOKEN;
 	if (!clientId || !clientSecret || !refreshToken) {
-		throw new Error('HCB not configured: HCB_CLIENT_ID, HCB_CLIENT_SECRET, and HCB_REFRESH_TOKEN required');
+		throw new Error(
+			'HCB not configured: HCB_CLIENT_ID, HCB_CLIENT_SECRET, and HCB_REFRESH_TOKEN required'
+		);
 	}
 
 	// On first call, seed from env and let the 401-retry path handle a stale token
-	if (!cachedAccessToken && env.HCB_ACCESS_TOKEN) {
-		cachedAccessToken = env.HCB_ACCESS_TOKEN;
+	if (!cachedAccessToken && process.env.HCB_ACCESS_TOKEN) {
+		cachedAccessToken = process.env.HCB_ACCESS_TOKEN;
 		cachedRefreshToken = refreshToken;
 		tokenExpiresAt = Date.now() + REFRESH_INTERVAL_MS;
 		return cachedAccessToken;
@@ -87,7 +87,7 @@ async function doTransfer(
 	return fetch(`${HCB_BASE_URL}/organizations/${fromOrgId}/transfers`, {
 		method: 'POST',
 		headers: {
-			'Authorization': `Bearer ${accessToken}`,
+			Authorization: `Bearer ${accessToken}`,
 			'Content-Type': 'application/json'
 		},
 		body: JSON.stringify({

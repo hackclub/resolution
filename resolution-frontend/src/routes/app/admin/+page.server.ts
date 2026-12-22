@@ -1,6 +1,13 @@
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
-import { user, programEnrollment, workshopCompletion, weeklyShip, programSeason, ambassadorPathway, reviewerPathway } from '$lib/server/db/schema';
+import {
+	user,
+	programEnrollment,
+	workshopCompletion,
+	weeklyShip,
+	ambassadorPathway,
+	reviewerPathway
+} from '$lib/server/db/schema';
 import { eq, count, sql, desc } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
 import { PATHWAY_IDS, type PathwayId } from '$lib/pathways';
@@ -35,8 +42,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 		Promise.all([
 			db.select({ count: count() }).from(user),
-			db.select({ count: count() }).from(programEnrollment).where(eq(programEnrollment.status, 'ACTIVE')),
-			db.select({ count: count() }).from(workshopCompletion).where(sql`${workshopCompletion.completedAt} IS NOT NULL`),
+			db
+				.select({ count: count() })
+				.from(programEnrollment)
+				.where(eq(programEnrollment.status, 'ACTIVE')),
+			db
+				.select({ count: count() })
+				.from(workshopCompletion)
+				.where(sql`${workshopCompletion.completedAt} IS NOT NULL`),
 			db.select({ count: count() }).from(weeklyShip).where(eq(weeklyShip.status, 'SHIPPED'))
 		]),
 
@@ -45,17 +58,23 @@ export const load: PageServerLoad = async ({ locals }) => {
 		db.select().from(reviewerPathway)
 	]);
 
-	const ambassadorsByUser = ambassadorAssignments.reduce((acc, a) => {
-		if (!acc[a.userId]) acc[a.userId] = [];
-		acc[a.userId].push(a.pathway);
-		return acc;
-	}, {} as Record<string, Pathway[]>);
+	const ambassadorsByUser = ambassadorAssignments.reduce(
+		(acc, a) => {
+			if (!acc[a.userId]) acc[a.userId] = [];
+			acc[a.userId].push(a.pathway);
+			return acc;
+		},
+		{} as Record<string, Pathway[]>
+	);
 
-	const reviewersByUser = reviewerAssignments.reduce((acc, a) => {
-		if (!acc[a.userId]) acc[a.userId] = [];
-		acc[a.userId].push(a.pathway);
-		return acc;
-	}, {} as Record<string, Pathway[]>);
+	const reviewersByUser = reviewerAssignments.reduce(
+		(acc, a) => {
+			if (!acc[a.userId]) acc[a.userId] = [];
+			acc[a.userId].push(a.pathway);
+			return acc;
+		},
+		{} as Record<string, Pathway[]>
+	);
 
 	return {
 		users,
@@ -96,10 +115,7 @@ export const actions: Actions = {
 			return fail(404, { error: 'User not found' });
 		}
 
-		await db
-			.update(user)
-			.set({ isAdmin: !targetUser.isAdmin })
-			.where(eq(user.id, userId));
+		await db.update(user).set({ isAdmin: !targetUser.isAdmin }).where(eq(user.id, userId));
 
 		return { success: true };
 	},
@@ -201,8 +217,11 @@ export const actions: Actions = {
 			return fail(400, { error: 'User ID and pathway required' });
 		}
 
-		await db.delete(ambassadorPathway)
-			.where(sql`${ambassadorPathway.userId} = ${userId} AND ${ambassadorPathway.pathway} = ${pathway}`);
+		await db
+			.delete(ambassadorPathway)
+			.where(
+				sql`${ambassadorPathway.userId} = ${userId} AND ${ambassadorPathway.pathway} = ${pathway}`
+			);
 
 		return { success: true };
 	},
@@ -220,8 +239,11 @@ export const actions: Actions = {
 			return fail(400, { error: 'User ID and pathway required' });
 		}
 
-		await db.delete(reviewerPathway)
-			.where(sql`${reviewerPathway.userId} = ${userId} AND ${reviewerPathway.pathway} = ${pathway}`);
+		await db
+			.delete(reviewerPathway)
+			.where(
+				sql`${reviewerPathway.userId} = ${userId} AND ${reviewerPathway.pathway} = ${pathway}`
+			);
 
 		return { success: true };
 	}

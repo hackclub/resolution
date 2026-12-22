@@ -72,9 +72,9 @@ describe('WeeklyShipService.markShipped', () => {
 
 	it('throws when user does not own the ship', async () => {
 		mockFindFirstShip.mockResolvedValue({ id: 'ship1', userId: 'other-user' });
-		await expect(
-			WeeklyShipService.markShipped('ship1', 'u1', 'https://proof.com')
-		).rejects.toThrow('Ship not found or access denied');
+		await expect(WeeklyShipService.markShipped('ship1', 'u1', 'https://proof.com')).rejects.toThrow(
+			'Ship not found or access denied'
+		);
 	});
 });
 
@@ -91,8 +91,8 @@ describe('WeeklyShipService.updateStatus', () => {
 
 	it('throws when user does not own the ship', async () => {
 		mockFindFirstShip.mockResolvedValue({ id: 'ship1', userId: 'other-user' });
-		await expect(
-			WeeklyShipService.updateStatus('ship1', 'u1', 'SHIPPED')
-		).rejects.toThrow('Ship not found or access denied');
+		await expect(WeeklyShipService.updateStatus('ship1', 'u1', 'SHIPPED')).rejects.toThrow(
+			'Ship not found or access denied'
+		);
 	});
 });

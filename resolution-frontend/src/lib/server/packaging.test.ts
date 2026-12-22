@@ -36,12 +36,24 @@ describe('packHeight', () => {
 	});
 
 	it('rotates items in L/W plane', () => {
-		const item: PackagingItem = { lengthIn: 6, widthIn: 9, heightIn: 0.3, weightGrams: 100, quantity: 1 };
+		const item: PackagingItem = {
+			lengthIn: 6,
+			widthIn: 9,
+			heightIn: 0.3,
+			weightGrams: 100,
+			quantity: 1
+		};
 		expect(packHeight([item], 10, 6)).toBeCloseTo(0.3);
 	});
 
 	it('returns Infinity when any item is too big', () => {
-		const tooBig: PackagingItem = { lengthIn: 20, widthIn: 5, heightIn: 1, weightGrams: 100, quantity: 1 };
+		const tooBig: PackagingItem = {
+			lengthIn: 20,
+			widthIn: 5,
+			heightIn: 1,
+			weightGrams: 100,
+			quantity: 1
+		};
 		expect(packHeight([tooBig], 10, 6)).toBe(Infinity);
 	});
 });

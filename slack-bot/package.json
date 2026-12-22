@@ -4,11 +4,10 @@
   "description": "Slack bot that DMs users when their Resolution project is rejected on Airtable",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "bun index.js"
   },
   "dependencies": {
-    "@slack/web-api": "^7.0.0",
-    "airtable": "^0.12.2",
-    "dotenv": "^16.4.5"
+    "@slack/web-api": "^8.10.0",
+    "airtable": "^0.12.2"
   }
 }

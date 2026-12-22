@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import PlatformBackground from '$lib/components/PlatformBackground.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -22,27 +22,27 @@
 </svelte:head>
 
 <PlatformBackground>
-<div class="warehouse-container">
-	<a href="/app" class="back-link">
-		<Icon icon="back" alt="Back" size={20} />
-		Back to Dashboard
-	</a>
+	<div class="warehouse-container">
+		<a href="/app" class="back-link">
+			<Icon icon="back" alt="Back" size={20} />
+			Back to Dashboard
+		</a>
 
-	<header>
-		<h1>Warehouse</h1>
-		<p class="subtitle">Inventory management</p>
-	</header>
+		<header>
+			<h1>Warehouse</h1>
+			<p class="subtitle">Inventory management</p>
+		</header>
 
-	<nav class="tab-nav">
-		{#each tabs as tab}
-			<a href={tab.href} class="tab" class:active={$page.url.pathname.startsWith(tab.href)}>
-				{tab.label}
-			</a>
-		{/each}
-	</nav>
+		<nav class="tab-nav">
+			{#each tabs as tab}
+				<a href={tab.href} class="tab" class:active={page.url.pathname.startsWith(tab.href)}>
+					{tab.label}
+				</a>
+			{/each}
+		</nav>
 
-	{@render children()}
-</div>
+		{@render children()}
+	</div>
 </PlatformBackground>
 
 <style>
@@ -52,7 +52,8 @@
 		color: #1f2d3d;
 		max-width: 1000px;
 		margin: 0 auto;
-		font-family: 'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-family:
+			'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	}
 
 	.back-link {

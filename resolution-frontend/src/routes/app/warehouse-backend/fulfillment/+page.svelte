@@ -33,7 +33,11 @@
 		return map[status] || '';
 	}
 
-	function formatCreatorName(creator: { firstName: string | null; lastName: string | null; email: string }): string {
+	function formatCreatorName(creator: {
+		firstName: string | null;
+		lastName: string | null;
+		email: string;
+	}): string {
 		const name = [creator.firstName, creator.lastName].filter(Boolean).join(' ');
 		return name || creator.email;
 	}
@@ -55,11 +59,17 @@
 <div class="filter-bar">
 	<div class="status-filters">
 		<span class="filter-label">Status:</span>
-		<button class="filter-btn" class:active={!statusFilter} onclick={() => statusFilter = null}>All ({data.orders.length})</button>
+		<button class="filter-btn" class:active={!statusFilter} onclick={() => (statusFilter = null)}>
+			All ({data.orders.length})
+		</button>
 		{#each statuses as s}
 			{@const count = data.orders.filter((o: any) => o.status === s).length}
 			{#if count > 0}
-				<button class="filter-btn" class:active={statusFilter === s} onclick={() => statusFilter = statusFilter === s ? null : s}>
+				<button
+					class="filter-btn"
+					class:active={statusFilter === s}
+					onclick={() => (statusFilter = statusFilter === s ? null : s)}
+				>
 					{statusLabel(s)} ({count})
 				</button>
 			{/if}
@@ -69,13 +79,21 @@
 	{#if data.allTags.length > 0}
 		<div class="tag-filters">
 			<span class="filter-label">Tag:</span>
-			<button class="filter-btn" class:active={!activeTagFilter} onclick={() => activeTagFilter = null}>All</button>
+			<button
+				class="filter-btn"
+				class:active={!activeTagFilter}
+				onclick={() => (activeTagFilter = null)}
+			>
+				All
+			</button>
 			{#each data.allTags as tag}
 				<button
 					class="filter-btn"
 					class:active={activeTagFilter === tag}
-					onclick={() => activeTagFilter = activeTagFilter === tag ? null : tag}
-				>{tag}</button>
+					onclick={() => (activeTagFilter = activeTagFilter === tag ? null : tag)}
+				>
+					{tag}
+				</button>
 			{/each}
 		</div>
 	{/if}
@@ -117,12 +135,16 @@
 								<br /><span class="hint">{order.createdBy.email}</span>
 							</td>
 							<td>
-								{order.city}, {order.stateProvince}
-								<br /><span class="hint">{order.country}{order.postalCode ? ` ${order.postalCode}` : ''}</span>
+								{order.city}, {order.stateProvince} <br /><span class="hint">
+									{order.country}{order.postalCode ? ` ${order.postalCode}` : ''}
+								</span>
 							</td>
 							<td>
-								{order.items.length} item{order.items.length !== 1 ? 's' : ''}
-								<br /><span class="hint">{order.items.reduce((sum: number, oi: any) => sum + oi.quantity, 0)} total qty</span>
+								{order.items.length} item{order.items.length !== 1 ? 's' : ''} <br /><span
+									class="hint"
+								>
+									{order.items.reduce((sum: number, oi: any) => sum + oi.quantity, 0)} total qty
+								</span>
 							</td>
 							<td>
 								{#if order.estimatedShippingCents}
@@ -132,7 +154,11 @@
 									<span class="hint">Not estimated</span>
 								{/if}
 							</td>
-							<td><span class="status-badge {statusClass(order.status)}">{statusLabel(order.status)}</span></td>
+							<td>
+								<span class="status-badge {statusClass(order.status)}">
+									{statusLabel(order.status)}
+								</span>
+							</td>
 							<td>
 								<div class="tags-cell">
 									{#each order.tags as tagObj}
@@ -142,7 +168,11 @@
 							</td>
 							<td class="hint">{new Date(order.createdAt).toLocaleDateString()}</td>
 							<td class="actions">
-								<button type="button" class="action-btn" onclick={() => expandedOrder = expandedOrder === order.id ? null : order.id}>
+								<button
+									type="button"
+									class="action-btn"
+									onclick={() => (expandedOrder = expandedOrder === order.id ? null : order.id)}
+								>
 									{expandedOrder === order.id ? 'Hide' : 'Details'}
 								</button>
 							</td>
@@ -176,11 +206,22 @@
 										<div class="detail-section">
 											<h4>Estimated Package</h4>
 											{#if order.estimatedTotalLengthIn}
-												<p>Dimensions: {order.estimatedTotalLengthIn}×{order.estimatedTotalWidthIn}{order.estimatedPackageType !== 'flat' ? `×${order.estimatedTotalHeightIn}` : ''} in ({order.estimatedPackageType})</p>
+												<p>
+													Dimensions: {order.estimatedTotalLengthIn}×{
+														order.estimatedTotalWidthIn
+													}{order.estimatedPackageType !== 'flat'
+														? `×${order.estimatedTotalHeightIn}`
+														: ''}
+													in ({order.estimatedPackageType})
+												</p>
 												<p>Weight: {order.estimatedTotalWeightGrams}g</p>
 											{/if}
 											{#if order.estimatedShippingCents}
-												<p>Shipping: {formatCost(order.estimatedShippingCents)} ({order.estimatedServiceName})</p>
+												<p>
+													Shipping: {formatCost(order.estimatedShippingCents)} ({
+														order.estimatedServiceName
+													})
+												</p>
 											{:else}
 												<p>Shipping: Not estimated</p>
 											{/if}
@@ -315,11 +356,26 @@
 		font-weight: 600;
 	}
 
-	.status-draft { background: #f0f0f0; color: #8492a6; }
-	.status-estimated { background: #e8f4ff; color: #338eda; }
-	.status-approved { background: #e8fff0; color: #33d6a6; }
-	.status-shipped { background: #f0e8ff; color: #af98ff; }
-	.status-cancelled { background: #ffe8ea; color: #ec3750; }
+	.status-draft {
+		background: #f0f0f0;
+		color: #8492a6;
+	}
+	.status-estimated {
+		background: #e8f4ff;
+		color: #338eda;
+	}
+	.status-approved {
+		background: #e8fff0;
+		color: #33d6a6;
+	}
+	.status-shipped {
+		background: #f0e8ff;
+		color: #af98ff;
+	}
+	.status-cancelled {
+		background: #ffe8ea;
+		color: #ec3750;
+	}
 
 	.actions {
 		white-space: nowrap;

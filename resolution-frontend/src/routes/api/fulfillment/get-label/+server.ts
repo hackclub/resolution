@@ -1,11 +1,16 @@
-import { env } from '$env/dynamic/private';
 import { json, error } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { warehouseOrder, ambassadorPathway } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '$lib/server/auth/guard';
-import { GRAMS_TO_KG, inchesToCm, isLettermail, getServiceCode, createShipment } from '$lib/server/canada-post';
+import {
+	GRAMS_TO_KG,
+	inchesToCm,
+	isLettermail,
+	getServiceCode,
+	createShipment
+} from '$lib/server/canada-post';
 import { createChitChatsShipment } from '$lib/server/chit-chats';
 import { arrayBufferToBase64 } from '$lib/server/utils';
 
@@ -46,7 +51,7 @@ function buildPackingSlipBase64(order: any): string {
 		packageLine ? `` : undefined,
 		`CONTENTS:`,
 		`${'Item'.padEnd(35)} ${'Size'.padEnd(10)} ${'Qty'.padEnd(5)}`,
-		`${'─'.repeat(50)}`,
+		`${'─'.repeat(50)}`
 	];
 	for (const oi of order.items) {
 		const name = oi.warehouseItem.name.substring(0, 35).padEnd(35);
@@ -144,7 +149,8 @@ export const POST: RequestHandler = async (event) => {
 	}
 
 	// Atomically claim this order to prevent duplicate shipments from concurrent requests
-	const [claimed] = await db.update(warehouseOrder)
+	const [claimed] = await db
+		.update(warehouseOrder)
 		.set({ status: 'SHIPPED', updatedAt: new Date() })
 		.where(and(eq(warehouseOrder.id, orderId), eq(warehouseOrder.status, 'APPROVED')))
 		.returning({ id: warehouseOrder.id });
@@ -171,7 +177,10 @@ export const POST: RequestHandler = async (event) => {
 	}
 	aggregatedHeight = Math.min(aggregatedHeight, MAX_HEIGHT_IN);
 
-	const hasPackaging = order.packagingLengthIn != null && order.packagingWidthIn != null && order.packagingHeightIn != null;
+	const hasPackaging =
+		order.packagingLengthIn != null &&
+		order.packagingWidthIn != null &&
+		order.packagingHeightIn != null;
 	const shipLength = hasPackaging ? order.packagingLengthIn! : maxLength;
 	const shipWidth = hasPackaging ? order.packagingWidthIn! : maxWidth;
 	const shipHeight = hasPackaging ? order.packagingHeightIn! : aggregatedHeight;
@@ -182,9 +191,10 @@ export const POST: RequestHandler = async (event) => {
 	let labelUrl: string | null = null;
 	let shippingMethod: string;
 
-	const isChitChatsOrder = !carrier || carrier === 'auto'
-		? order.estimatedServiceCode?.startsWith('CHITCHATS.')
-		: carrier === 'chitchats';
+	const isChitChatsOrder =
+		!carrier || carrier === 'auto'
+			? order.estimatedServiceCode?.startsWith('CHITCHATS.')
+			: carrier === 'chitchats';
 
 	if (isChitChatsOrder) {
 		// ── CHIT CHATS PATH ──
@@ -204,15 +214,21 @@ export const POST: RequestHandler = async (event) => {
 			console.error('Chit Chats Create Shipment error:', e.message);
 			throw error(502, 'Chit Chats shipment creation failed');
 		}
-	} else if (carrier === 'lettermail' || ((!carrier || carrier === 'auto') && isLettermail(order.estimatedServiceName))) {
+	} else if (
+		carrier === 'lettermail' ||
+		((!carrier || carrier === 'auto') && isLettermail(order.estimatedServiceName))
+	) {
 		// ── LETTERMAIL PATH: Use Theseus/mail.hackclub.com ──
 		shippingMethod = 'lettermail';
 
-		const theseusApiKey = env.THESEUS_API_KEY;
-		const theseusQueueSlug = env.THESEUS_QUEUE_SLUG;
-		
+		const theseusApiKey = process.env.THESEUS_API_KEY;
+		const theseusQueueSlug = process.env.THESEUS_QUEUE_SLUG;
+
 		if (!theseusApiKey || !theseusQueueSlug) {
-			throw error(500, 'Theseus API not configured (THESEUS_API_KEY and THESEUS_QUEUE_SLUG required)');
+			throw error(
+				500,
+				'Theseus API not configured (THESEUS_API_KEY and THESEUS_QUEUE_SLUG required)'
+			);
 		}
 
 		const theseusBody = {
@@ -233,7 +249,7 @@ export const POST: RequestHandler = async (event) => {
 			}
 		};
 
-		const theseusUrl = `${env.THESEUS_BASE_URL || 'https://mail.hackclub.com'}/api/v1/letter_queues/instant/${theseusQueueSlug}`;
+		const theseusUrl = `${process.env.THESEUS_BASE_URL || 'https://mail.hackclub.com'}/api/v1/letter_queues/instant/${theseusQueueSlug}`;
 
 		const theseusRes = await fetch(theseusUrl, {
 			method: 'POST',
@@ -276,13 +292,12 @@ export const POST: RequestHandler = async (event) => {
 
 		// Mark the letter as printed in Theseus
 		if (trackingNumber) {
-			const theseusBaseUrl = env.THESEUS_BASE_URL || 'https://mail.hackclub.com';
+			const theseusBaseUrl = process.env.THESEUS_BASE_URL || 'https://mail.hackclub.com';
 			await fetch(`${theseusBaseUrl}/api/v1/letters/${trackingNumber}/mark_printed`, {
 				method: 'POST',
 				headers: { Authorization: `Bearer ${theseusApiKey}` }
 			}).catch((e) => console.error('Failed to mark Theseus letter as printed:', e));
 		}
-
 	} else {
 		// ── CANADA POST PARCEL PATH ──
 		shippingMethod = 'canada_post';
@@ -293,18 +308,22 @@ export const POST: RequestHandler = async (event) => {
 		const heightCm = inchesToCm(shipHeight);
 		let serviceCode = order.estimatedServiceName
 			? getServiceCode(order.estimatedServiceName)
-			: order.country === 'CA' ? 'DOM.RP'
-			: order.country === 'US' ? 'USA.TP'
-			: 'INT.TP';
-		if (!env.CP_CONTRACT_ID) {
+			: order.country === 'CA'
+				? 'DOM.RP'
+				: order.country === 'US'
+					? 'USA.TP'
+					: 'INT.TP';
+		if (!process.env.CP_CONTRACT_ID) {
 			if (serviceCode === 'USA.SP.AIR') serviceCode = 'USA.TP';
 		}
-		console.log(`Creating shipment: country=${order.country}, estimatedService=${order.estimatedServiceName}, serviceCode=${serviceCode}`);
+		console.log(
+			`Creating shipment: country=${order.country}, estimatedService=${order.estimatedServiceName}, serviceCode=${serviceCode}`
+		);
 
 		// Try creating shipment, fall back to alternate international services if unavailable
 		const fallbackCodes: string[] = [];
 		const intFallbacks = ['INT.TP', 'INT.SP.AIR', 'INT.IP', 'INT.IP.SURF'];
-		if (env.CP_CONTRACT_ID) intFallbacks.unshift('INT.XP');
+		if (process.env.CP_CONTRACT_ID) intFallbacks.unshift('INT.XP');
 		if (serviceCode.startsWith('INT.')) {
 			for (const code of intFallbacks) {
 				if (code !== serviceCode) fallbackCodes.push(code);
@@ -314,10 +333,18 @@ export const POST: RequestHandler = async (event) => {
 		let lastError: any;
 		for (const code of [serviceCode, ...fallbackCodes]) {
 			try {
-				const result = await createShipment({ order, weightKg, lengthCm, widthCm, heightCm, serviceCode: code });
+				const result = await createShipment({
+					order,
+					weightKg,
+					lengthCm,
+					widthCm,
+					heightCm,
+					serviceCode: code
+				});
 				trackingNumber = result.trackingPin;
 				labelUrl = result.labelBase64;
-				if (code !== serviceCode) console.log(`Used fallback service ${code} instead of ${serviceCode}`);
+				if (code !== serviceCode)
+					console.log(`Used fallback service ${code} instead of ${serviceCode}`);
 				lastError = null;
 				break;
 			} catch (e: any) {
@@ -326,7 +353,12 @@ export const POST: RequestHandler = async (event) => {
 			}
 		}
 		// If Canada Post failed for international, try Chit Chats as fallback
-		if (lastError && order.country !== 'CA' && env.CHITCHATS_ACCESS_TOKEN && env.CHITCHATS_CLIENT_ID) {
+		if (
+			lastError &&
+			order.country !== 'CA' &&
+			process.env.CHITCHATS_ACCESS_TOKEN &&
+			process.env.CHITCHATS_CLIENT_ID
+		) {
 			console.log(`Canada Post unavailable for ${order.country}, trying Chit Chats fallback`);
 			try {
 				const result = await createChitChatsShipment({
@@ -350,7 +382,8 @@ export const POST: RequestHandler = async (event) => {
 	}
 
 	// Update the order with tracking info
-	await db.update(warehouseOrder)
+	await db
+		.update(warehouseOrder)
 		.set({
 			trackingNumber,
 			labelUrl,

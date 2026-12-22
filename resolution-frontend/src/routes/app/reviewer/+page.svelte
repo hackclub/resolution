@@ -58,14 +58,14 @@
 		Array.from(
 			new Set([
 				...Array.from({ length: data.totalWeeks }, (_, index) => index + 1),
-				...submissions.map(s => s.week).filter(w => w != null)
+				...submissions.map((s) => s.week).filter((w) => w != null)
 			])
 		).sort((a, b) => a - b)
 	);
 
 	const visibleSubmissions = $derived.by(() => {
 		const filtered = weekFilter
-			? submissions.filter(s => String(s.week) === weekFilter)
+			? submissions.filter((s) => String(s.week) === weekFilter)
 			: submissions;
 		if (sortBy === 'hours-desc') {
 			return [...filtered].sort((a, b) => (b.hoursSpent ?? 0) - (a.hoursSpent ?? 0));
@@ -136,7 +136,7 @@
 				errorMessage = result.error || 'Failed to approve';
 				return;
 			}
-			submissions = submissions.filter(s => s.id !== approveModal!.id);
+			submissions = submissions.filter((s) => s.id !== approveModal!.id);
 			approveModal = null;
 		} catch {
 			errorMessage = 'Network error';
@@ -162,7 +162,7 @@
 				errorMessage = result.error || 'Failed to reject';
 				return;
 			}
-			submissions = submissions.filter(s => s.id !== rejectModal!.id);
+			submissions = submissions.filter((s) => s.id !== rejectModal!.id);
 			rejectModal = null;
 		} catch {
 			errorMessage = 'Network error';
@@ -180,8 +180,12 @@
 		return typeof id === 'string' && /^[A-Z0-9]+$/.test(id);
 	}
 
-	function hasAddress(address: Submission['address']): address is NonNullable<Submission['address']> {
-		return !!address && Object.values(address).some(v => typeof v === 'string' && v.trim().length > 0);
+	function hasAddress(
+		address: Submission['address']
+	): address is NonNullable<Submission['address']> {
+		return (
+			!!address && Object.values(address).some((v) => typeof v === 'string' && v.trim().length > 0)
+		);
 	}
 
 	function formatAddress(address: NonNullable<Submission['address']>): string {
@@ -192,7 +196,7 @@
 			address.zipPostalCode,
 			address.country
 		];
-		return parts.filter(p => typeof p === 'string' && p.trim().length > 0).join('\n');
+		return parts.filter((p) => typeof p === 'string' && p.trim().length > 0).join('\n');
 	}
 </script>
 
@@ -275,7 +279,9 @@
 						<div class="card-header">
 							<span class="submitter-name">{submission.firstName} {submission.lastName}</span>
 							<div class="card-badges">
-								<span class="status-badge status-{submission.status}">{STATUS_LABELS[submission.status]}</span>
+								<span class="status-badge status-{submission.status}">
+									{STATUS_LABELS[submission.status]}
+								</span>
 								{#if info}
 									<span class="pathway-badge" style="background: #{info.color}">{info.label}</span>
 								{:else}
@@ -310,7 +316,9 @@
 										href="https://hackclub.enterprise.slack.com/team/{submission.slackId}"
 										target="_blank"
 										rel="noopener noreferrer"
-									>{submission.slackId}</a>
+									>
+										{submission.slackId}
+									</a>
 								</span>
 							{/if}
 						</div>
@@ -322,11 +330,21 @@
 						{/if}
 
 						<div class="card-links">
-							<a href={submission.codeUrl} target="_blank" rel="noopener noreferrer" class="link-btn">
+							<a
+								href={submission.codeUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="link-btn"
+							>
 								<Icon icon="code" color="338eda" alt="Code" size={16} />
 								Code
 							</a>
-							<a href={submission.playableUrl} target="_blank" rel="noopener noreferrer" class="link-btn">
+							<a
+								href={submission.playableUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="link-btn"
+							>
 								<Icon icon="external" color="338eda" alt="Demo" size={16} />
 								Demo
 							</a>
@@ -340,7 +358,9 @@
 								<button
 									type="button"
 									class="link-btn address-btn"
-									onclick={() => expandedAddress = expandedAddress === submission.id ? null : submission.id}
+									onclick={() =>
+										(expandedAddress = expandedAddress === submission.id ? null : submission.id)
+									}
 								>
 									<Icon icon="home" color="338eda" alt="Address" size={16} />
 									{expandedAddress === submission.id ? 'Hide address' : 'View address'}
@@ -348,7 +368,11 @@
 							{/if}
 						</div>
 
-						{#if data.isAmbassador && expandedAddress === submission.id && hasAddress(submission.address)}
+						{#if
+							data.isAmbassador &&
+							expandedAddress === submission.id &&
+							hasAddress(submission.address)
+						}
 							<pre class="address-block">{formatAddress(submission.address)}</pre>
 						{/if}
 
@@ -372,26 +396,52 @@
 
 	{#if approveModal}
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => approveModal = null}>
+		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => (approveModal = null)}>
 			<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 			<div class="modal" role="dialog" tabindex="-1" onclick={(e) => e.stopPropagation()}>
 				<h3>Approve Submission</h3>
-				<p class="modal-subtitle">Approving {approveModal.firstName} {approveModal.lastName}'s Week {approveModal.week} project</p>
+				<p class="modal-subtitle">
+					Approving {approveModal.firstName} {approveModal.lastName}'s Week
+					{approveModal.week} project
+				</p>
 
-				<form onsubmit={(e) => { e.preventDefault(); handleApprove(); }}>
+				<form
+					onsubmit={(e) => {
+						e.preventDefault();
+						handleApprove();
+					}}
+				>
 					<div class="form-group">
 						<label for="approve-hours">Hours</label>
-						<input type="number" id="approve-hours" bind:value={approveHours} min="0" step="0.1" required />
-						<p class="field-hint">Pre-filled with the hours the participant reported. You can deflate this if the project doesn't justify the claimed time.</p>
+						<input
+							type="number"
+							id="approve-hours"
+							bind:value={approveHours}
+							min="0"
+							step="0.1"
+							required
+						/>
+						<p class="field-hint">
+							Pre-filled with the hours the participant reported. You can deflate this if the
+							project doesn't justify the claimed time.
+						</p>
 					</div>
 
 					<div class="form-group">
 						<label for="approve-justification">Justification</label>
-						<textarea id="approve-justification" bind:value={approveJustification} rows="3" required placeholder="Why are you approving this submission?"></textarea>
+						<textarea
+							id="approve-justification"
+							bind:value={approveJustification}
+							rows="3"
+							required
+							placeholder="Why are you approving this submission?"
+						></textarea>
 					</div>
 
 					<div class="modal-actions">
-						<button type="button" class="cancel-btn" onclick={() => approveModal = null}>Cancel</button>
+						<button type="button" class="cancel-btn" onclick={() => (approveModal = null)}>
+							Cancel
+						</button>
 						<button type="submit" class="confirm-approve-btn" disabled={isActionLoading}>
 							{isActionLoading ? 'Approving…' : 'Confirm Approval'}
 						</button>
@@ -403,20 +453,35 @@
 
 	{#if rejectModal}
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => rejectModal = null}>
+		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => (rejectModal = null)}>
 			<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 			<div class="modal" role="dialog" tabindex="-1" onclick={(e) => e.stopPropagation()}>
 				<h3>Reject Submission</h3>
-				<p class="modal-subtitle">Rejecting {rejectModal.firstName} {rejectModal.lastName}'s Week {rejectModal.week} project</p>
+				<p class="modal-subtitle">
+					Rejecting {rejectModal.firstName} {rejectModal.lastName}'s Week {rejectModal.week} project
+				</p>
 
-				<form onsubmit={(e) => { e.preventDefault(); handleReject(); }}>
+				<form
+					onsubmit={(e) => {
+						e.preventDefault();
+						handleReject();
+					}}
+				>
 					<div class="form-group">
 						<label for="reject-reason">Reason for rejection</label>
-						<textarea id="reject-reason" bind:value={rejectReason} rows="4" required placeholder="Explain why this submission is being rejected…"></textarea>
+						<textarea
+							id="reject-reason"
+							bind:value={rejectReason}
+							rows="4"
+							required
+							placeholder="Explain why this submission is being rejected…"
+						></textarea>
 					</div>
 
 					<div class="modal-actions">
-						<button type="button" class="cancel-btn" onclick={() => rejectModal = null}>Cancel</button>
+						<button type="button" class="cancel-btn" onclick={() => (rejectModal = null)}>
+							Cancel
+						</button>
 						<button type="submit" class="confirm-reject-btn" disabled={isActionLoading}>
 							{isActionLoading ? 'Rejecting…' : 'Confirm Rejection'}
 						</button>

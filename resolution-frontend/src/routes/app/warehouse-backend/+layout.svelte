@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Icon from '$lib/components/Icon.svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -29,11 +29,7 @@
 
 	<nav class="tabs">
 		{#each tabs as tab}
-			<a
-				href={tab.href}
-				class="tab"
-				class:active={$page.url.pathname === tab.href}
-			>{tab.label}</a>
+			<a href={tab.href} class="tab" class:active={page.url.pathname === tab.href}>{tab.label}</a>
 		{/each}
 	</nav>
 
@@ -47,7 +43,8 @@
 		color: #1f2d3d;
 		max-width: 1000px;
 		margin: 0 auto;
-		font-family: 'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-family:
+			'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 		background: #fff;
 	}
 

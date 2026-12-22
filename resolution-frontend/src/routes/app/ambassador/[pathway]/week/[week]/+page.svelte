@@ -47,14 +47,12 @@
 		monacoEditor?.setValue(content);
 	});
 
-
-
 	onMount(() => {
 		let editor: any = null;
-		
+
 		import('monaco-editor').then((monaco) => {
 			if (!editorContainer) return;
-			
+
 			editor = monaco.editor.create(editorContainer, {
 				value: content,
 				language: 'markdown',
@@ -72,7 +70,7 @@
 			editor.onDidChangeModelContent(() => {
 				content = editor.getValue();
 			});
-			
+
 			monacoEditor = editor;
 		});
 
@@ -107,9 +105,7 @@
 						? (result.data as Record<string, unknown>)
 						: null;
 				uploadError =
-					typeof resultData?.error === 'string'
-						? resultData.error
-						: 'Failed to upload image.';
+					typeof resultData?.error === 'string' ? resultData.error : 'Failed to upload image.';
 				return;
 			}
 
@@ -166,23 +162,26 @@
 </svelte:head>
 
 <div class="editor-container">
-		<header>
-			<a href="/app/ambassador" class="back-link">
-				<Icon icon="back" alt="Back" size={20} />
-				Back to Dashboard
-			</a>
-			<div class="header-content">
-				<div class="header-info">
-					<h1>{pathway.label} - Week {data.weekNumber}</h1>
-					<span class="status-badge" class:published={isPublished}>
-						{isPublished ? 'Published' : 'Draft'}
-					</span>
-					<span class="status-badge submissions" class:closed={!isSubmissionsOpen}>
-						{isSubmissionsOpen ? 'Submissions Open' : 'Submissions Closed'}
-					</span>
-				</div>
-				<div class="header-actions">
-					<form method="POST" action="?/toggleSubmissions" use:enhance={() => {
+	<header>
+		<a href="/app/ambassador" class="back-link">
+			<Icon icon="back" alt="Back" size={20} />
+			Back to Dashboard
+		</a>
+		<div class="header-content">
+			<div class="header-info">
+				<h1>{pathway.label} - Week {data.weekNumber}</h1>
+				<span class="status-badge" class:published={isPublished}>
+					{isPublished ? 'Published' : 'Draft'}
+				</span>
+				<span class="status-badge submissions" class:closed={!isSubmissionsOpen}>
+					{isSubmissionsOpen ? 'Submissions Open' : 'Submissions Closed'}
+				</span>
+			</div>
+			<div class="header-actions">
+				<form
+					method="POST"
+					action="?/toggleSubmissions"
+					use:enhance={() => {
 						return async ({ result }) => {
 							if (result.type === 'success') {
 								const resultData =
@@ -195,130 +194,148 @@
 								}
 							}
 						};
-					}}>
-						<button type="submit" class="submission-btn" class:closed={!isSubmissionsOpen}>
-							{isSubmissionsOpen ? 'Close Submissions' : 'Open Submissions'}
-						</button>
-					</form>
-					<button type="button" class="preview-btn" onclick={() => showPreview = !showPreview}>
-						{showPreview ? 'Edit' : 'Preview'}
+					}}
+				>
+					<button type="submit" class="submission-btn" class:closed={!isSubmissionsOpen}>
+						{isSubmissionsOpen ? 'Close Submissions' : 'Open Submissions'}
 					</button>
-					<form method="POST" action="?/togglePublish" use:enhance={() => {
+				</form>
+				<button type="button" class="preview-btn" onclick={() => (showPreview = !showPreview)}>
+					{showPreview ? 'Edit' : 'Preview'}
+				</button>
+				<form
+					method="POST"
+					action="?/togglePublish"
+					use:enhance={() => {
 						return async ({ result }) => {
 							if (result.type === 'success') {
 								isPublished = !isPublished;
 							}
 						};
-					}}>
-						<button type="submit" class="publish-btn" class:published={isPublished}>
-							{isPublished ? 'Unpublish' : 'Publish'}
-						</button>
-					</form>
-				</div>
+					}}
+				>
+					<button type="submit" class="publish-btn" class:published={isPublished}>
+						{isPublished ? 'Unpublish' : 'Publish'}
+					</button>
+				</form>
 			</div>
-		</header>
+		</div>
+	</header>
 
-		<form method="POST" action="?/save" use:enhance={() => {
+	<form
+		method="POST"
+		action="?/save"
+		use:enhance={() => {
 			saving = true;
 			return async ({ update }) => {
 				await update();
 				saving = false;
 			};
-		}}>
-			<div class="title-row">
-				<label for="title">Title</label>
-				<input type="text" id="title" name="title" bind:value={title} placeholder="Enter week title..." />
+		}}
+	>
+		<div class="title-row">
+			<label for="title">Title</label>
+			<input
+				type="text"
+				id="title"
+				name="title"
+				bind:value={title}
+				placeholder="Enter week title..."
+			/>
+		</div>
+
+		<div class="title-row">
+			<label for="prizeImageUrl">Prize Image (1:1 aspect ratio)</label>
+			<div
+				class="dropzone"
+				class:drag-active={isDragActive}
+				role="button"
+				tabindex="0"
+				aria-label="Upload prize image"
+				onkeydown={handleDropzoneKeydown}
+				ondragover={(event) => {
+					event.preventDefault();
+					isDragActive = true;
+				}}
+				ondragleave={() => {
+					isDragActive = false;
+				}}
+				ondrop={handleDrop}
+			>
+				<input
+					id="prize-file"
+					type="file"
+					accept="image/*"
+					onchange={handleFileInputChange}
+					disabled={uploading}
+					bind:this={prizeFileInput}
+				/>
+				<div class="dropzone-content">
+					{#if prizeImageUrl}
+						<img src={prizeImageUrl} alt="Prize preview" class="dropzone-preview" />
+					{/if}
+					<p>
+						{uploading
+							? 'Uploading...'
+							: prizeImageUrl
+								? 'Uploaded image preview'
+								: 'Drop image here or click to upload'}
+					</p>
+					<span>
+						{prizeImageUrl ? 'Drop another image to replace it.' : 'PNG, JPG, WEBP, GIF up to 10MB'}
+					</span>
+					{#if prizeImageUrl}
+						<button
+							type="button"
+							class="clear-upload-btn"
+							onclick={(event) => {
+								event.stopPropagation();
+								prizeImageUrl = '';
+								uploadError = '';
+							}}
+						>
+							Remove image
+						</button>
+					{/if}
+				</div>
 			</div>
 
-			<div class="title-row">
-				<label for="prizeImageUrl">Prize Image (1:1 aspect ratio)</label>
-				<div
-					class="dropzone"
-					class:drag-active={isDragActive}
-					role="button"
-					tabindex="0"
-					aria-label="Upload prize image"
-					onkeydown={handleDropzoneKeydown}
-					ondragover={(event) => {
-						event.preventDefault();
-						isDragActive = true;
-					}}
-					ondragleave={() => {
-						isDragActive = false;
-					}}
-					ondrop={handleDrop}
-				>
-					<input
-						id="prize-file"
-						type="file"
-						accept="image/*"
-						onchange={handleFileInputChange}
-						disabled={uploading}
-						bind:this={prizeFileInput}
-					/>
-					<div class="dropzone-content">
-						{#if prizeImageUrl}
-							<img src={prizeImageUrl} alt="Prize preview" class="dropzone-preview" />
-						{/if}
-						<p>
-							{uploading
-								? 'Uploading...'
-								: prizeImageUrl
-									? 'Uploaded image preview'
-									: 'Drop image here or click to upload'}
-						</p>
-						<span>{prizeImageUrl ? 'Drop another image to replace it.' : 'PNG, JPG, WEBP, GIF up to 10MB'}</span>
-						{#if prizeImageUrl}
-							<button
-								type="button"
-								class="clear-upload-btn"
-								onclick={(event) => {
-									event.stopPropagation();
-									prizeImageUrl = '';
-									uploadError = '';
-								}}
-							>
-								Remove image
-							</button>
-						{/if}
-					</div>
-				</div>
-
-				{#if uploadError}
-					<p class="upload-error">{uploadError}</p>
-				{/if}
-			</div>
-
-			<input type="hidden" name="prizeImageUrl" value={prizeImageUrl} />
-
-			<input type="hidden" name="content" value={content} />
-
-			{#if showPreview}
-				<div class="preview-container">
-					<div class="preview-content prose">
-						<SvelteMarkdown source={content} />
-					</div>
-				</div>
-			{:else}
-				<div class="editor-wrapper">
-					<div class="monaco-container" bind:this={editorContainer}></div>
-				</div>
+			{#if uploadError}
+				<p class="upload-error">{uploadError}</p>
 			{/if}
+		</div>
 
-			<div class="save-bar">
-				<button type="submit" class="save-btn" disabled={saving}>
-					{saving ? 'Saving...' : 'Save Changes'}
-				</button>
+		<input type="hidden" name="prizeImageUrl" value={prizeImageUrl} />
+
+		<input type="hidden" name="content" value={content} />
+
+		{#if showPreview}
+			<div class="preview-container">
+				<div class="preview-content prose">
+					<SvelteMarkdown source={content} />
+				</div>
 			</div>
-		</form>
-	</div>
+		{:else}
+			<div class="editor-wrapper">
+				<div class="monaco-container" bind:this={editorContainer}></div>
+			</div>
+		{/if}
+
+		<div class="save-bar">
+			<button type="submit" class="save-btn" disabled={saving}>
+				{saving ? 'Saving...' : 'Save Changes'}
+			</button>
+		</div>
+	</form>
+</div>
 
 <style>
 	.editor-container {
 		min-height: 100vh;
 		padding: 1.5rem;
 		color: #1f2d3d;
-		font-family: 'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-family:
+			'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 		background: #fff;
 		display: flex;
 		flex-direction: column;

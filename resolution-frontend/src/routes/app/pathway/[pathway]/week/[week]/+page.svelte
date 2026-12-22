@@ -15,10 +15,13 @@
 		<div class="ship-section">
 			<div class="ship-divider"></div>
 			<h2>Ready to ship?</h2>
-			
+
 			{#if data.isSubmissionsOpen}
 				<p>Finished your project for this week? Submit it to earn rewards!</p>
-				<a href="/app/pathway/{data.pathwayId.toLowerCase()}/week/{data.weekNumber}/ship" class="ship-btn">
+				<a
+					href="/app/pathway/{data.pathwayId.toLowerCase()}/week/{data.weekNumber}/ship"
+					class="ship-btn"
+				>
 					Ship Project
 				</a>
 			{:else}

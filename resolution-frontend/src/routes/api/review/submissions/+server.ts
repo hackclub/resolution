@@ -1,4 +1,3 @@
-import { env } from '$env/dynamic/private';
 import Airtable from 'airtable';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -11,7 +10,11 @@ import { PATHWAY_IDS } from '$lib/pathways';
 export const GET: RequestHandler = async (event) => {
 	const { user } = requireAuth(event);
 
-	if (!env.AIRTABLE_API_TOKEN || !env.AIRTABLE_BASE_ID || !env.AIRTABLE_YSWS_TABLE_ID) {
+	if (
+		!process.env.AIRTABLE_API_TOKEN ||
+		!process.env.AIRTABLE_BASE_ID ||
+		!process.env.AIRTABLE_YSWS_TABLE_ID
+	) {
 		console.error('Missing Airtable YSWS configuration');
 		return json({ error: 'Server configuration error' }, { status: 500 });
 	}
@@ -39,10 +42,13 @@ export const GET: RequestHandler = async (event) => {
 		let pathwaysToQuery: string[];
 
 		if (pathwayParam) {
-			if (!PATHWAY_IDS.includes(pathwayParam as typeof PATHWAY_IDS[number])) {
+			if (!PATHWAY_IDS.includes(pathwayParam as (typeof PATHWAY_IDS)[number])) {
 				return json({ error: 'Invalid pathway' }, { status: 400 });
 			}
-			if (!user.isAdmin && !assignedPathways.includes(pathwayParam as typeof assignedPathways[number])) {
+			if (
+				!user.isAdmin &&
+				!assignedPathways.includes(pathwayParam as (typeof assignedPathways)[number])
+			) {
 				return json({ error: 'You do not have reviewer access to this pathway' }, { status: 403 });
 			}
 			pathwaysToQuery = [pathwayParam];
@@ -81,7 +87,9 @@ export const GET: RequestHandler = async (event) => {
 		const conditions = [statusCondition, pathwayCondition].filter((c): c is string => c !== null);
 		const filterByFormula = conditions.length > 0 ? `AND(${conditions.join(', ')})` : '';
 
-		const base = new Airtable({ apiKey: env.AIRTABLE_API_TOKEN }).base(env.AIRTABLE_BASE_ID);
+		const base = new Airtable({ apiKey: process.env.AIRTABLE_API_TOKEN }).base(
+			process.env.AIRTABLE_BASE_ID
+		);
 
 		const addressFields = [
 			'Address (Line 1)',
@@ -92,7 +100,7 @@ export const GET: RequestHandler = async (event) => {
 			'ZIP / Postal Code'
 		];
 
-		const records = await base(env.AIRTABLE_YSWS_TABLE_ID)
+		const records = await base(process.env.AIRTABLE_YSWS_TABLE_ID)
 			.select({
 				filterByFormula,
 				fields: [
@@ -153,7 +161,8 @@ export const GET: RequestHandler = async (event) => {
 				hackatimeProject: record.get('Hackatime Project') as string,
 				pathway: record.get('Pathway') as string,
 				week: record.get('Week') as number,
-				screenshotUrl: (record.get('Screenshot') as Array<{ url: string }> | undefined)?.[0]?.url ?? null,
+				screenshotUrl:
+					(record.get('Screenshot') as Array<{ url: string }> | undefined)?.[0]?.url ?? null,
 				hoursSpent: (record.get('Optional - Override Hours Spent') as number | undefined) ?? null,
 				submittedAt: record._rawJson.createdTime as string,
 				status,

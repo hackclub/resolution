@@ -9,7 +9,6 @@
 	import sparklyBorder from '$lib/assets/gold_glitter_border.avif';
 	import vectorLine from '$lib/assets/vector_divider.svg';
 
-
 	interface Props {
 		heroDescription?: string;
 		ctaText?: string;
@@ -21,20 +20,20 @@
 	}
 
 	let {
-		heroDescription = "Ship every week. Earn prizes. Most people quit. Will you be different?",
+		heroDescription = 'Ship every week. Earn prizes. Most people quit. Will you be different?',
 		ctaText = "I'M INSPIRED",
-		ctaHref = "/rsvp",
+		ctaHref = '/rsvp',
 		steps = [
-			{ title: "Step 1", description: "asfdskfhsdsdfasdfsdafdsdsfasdfsdaf" },
-			{ title: "Step 2", description: "asfdskfhsdsdfasdfsdafdsdsfasdfsdaf" },
-			{ title: "Step 3", description: "asfdskfhsdsdfasdfsdafdsdsfasdfsdaf" }
+			{ title: 'Step 1', description: 'asfdskfhsdsdfasdfsdafdsdsfasdfsdaf' },
+			{ title: 'Step 2', description: 'asfdskfhsdsdfasdfsdafdsdsfasdfsdaf' },
+			{ title: 'Step 3', description: 'asfdskfhsdsdfasdfsdafdsdsfasdfsdaf' }
 		],
 		faqs = [
-			{ question: "Question 1" },
-			{ question: "Question 2" },
-			{ question: "Question 3" },
-			{ question: "Question 4" },
-			{ question: "Question 5" }
+			{ question: 'Question 1' },
+			{ question: 'Question 2' },
+			{ question: 'Question 3' },
+			{ question: 'Question 4' },
+			{ question: 'Question 5' }
 		],
 		showSteps = false,
 		showFaq = false
@@ -55,7 +54,7 @@
 	<!-- HERO SECTION -->
 	<section class="hero">
 		<img src={heroBg} alt="" class="hero-bg" />
-		
+
 		<div class="decoration fireworks-left">
 			<img src={fireworksGif} alt="" />
 		</div>
@@ -86,7 +85,7 @@
 				<img src={darkBg} alt="" class="dark-bg dark-bg-2" />
 				<img src={swirlBg} alt="" class="swirl-overlay" />
 			</div>
-			
+
 			<div class="decoration big-firework">
 				<img src={fireworks} alt="" />
 			</div>
@@ -97,15 +96,15 @@
 
 			<div class="steps-content">
 				<div class="step step-1">
-					<p class="step-text">{steps[0]?.title}:<br/>{steps[0]?.description}</p>
+					<p class="step-text">{steps[0]?.title}:<br />{steps[0]?.description}</p>
 				</div>
 
 				<div class="step step-2">
-					<p class="step-text">{steps[1]?.title}:<br/>{steps[1]?.description}</p>
+					<p class="step-text">{steps[1]?.title}:<br />{steps[1]?.description}</p>
 				</div>
 
 				<div class="step step-3">
-					<p class="step-text">{steps[2]?.title}:<br/>{steps[2]?.description}</p>
+					<p class="step-text">{steps[2]?.title}:<br />{steps[2]?.description}</p>
 				</div>
 			</div>
 		</section>
@@ -115,38 +114,35 @@
 	{#if showFaq}
 		<section class="events-faq-section">
 			<img src={lightBlueBg} alt="" class="section-bg" />
-			
-				<div class="faq-section">
 
+			<div class="faq-section">
+				<h2 class="faq-title">FAQ</h2>
 
-					<h2 class="faq-title">FAQ</h2>
-
-					<div class="faq-content">
-						<div class="faq-list">
-							{#each faqs as faq, i}
-								<button 
-									class="faq-item" 
-									class:is-open={openFaqIndex === i}
-									onclick={() => toggleFaq(i)}
-								>
-									<div class="faq-header">
-										<span class="faq-question">{faq.question}</span>
-										<span class="faq-chevron">{openFaqIndex === i ? '▲' : '▼'}</span>
+				<div class="faq-content">
+					<div class="faq-list">
+						{#each faqs as faq, i}
+							<button
+								class="faq-item"
+								class:is-open={openFaqIndex === i}
+								onclick={() => toggleFaq(i)}
+							>
+								<div class="faq-header">
+									<span class="faq-question">{faq.question}</span>
+									<span class="faq-chevron">{openFaqIndex === i ? '▲' : '▼'}</span>
+								</div>
+								{#if openFaqIndex === i && faq.answer}
+									<div class="faq-answer">
+										<p>{faq.answer}</p>
 									</div>
-									{#if openFaqIndex === i && faq.answer}
-										<div class="faq-answer">
-											<p>{faq.answer}</p>
-										</div>
-									{/if}
-								</button>
-								{#if i < faqs.length - 1}
-									<img src={vectorLine} alt="" class="faq-divider" />
 								{/if}
-							{/each}
-						</div>
-
+							</button>
+							{#if i < faqs.length - 1}
+								<img src={vectorLine} alt="" class="faq-divider" />
+							{/if}
+						{/each}
 					</div>
 				</div>
+			</div>
 		</section>
 	{/if}
 </div>
@@ -368,8 +364,6 @@
 		z-index: var(--z-overlay);
 	}
 
-	
-
 	.faq-title {
 		position: absolute;
 		top: 8%;
@@ -487,7 +481,6 @@
 		word-break: break-word;
 	}
 
-	
 	/* ========== RESPONSIVE ========== */
 	@media (max-width: 480px) {
 		.hero-buttons {
@@ -570,6 +563,5 @@
 			padding: 1.5rem;
 			margin-left: 0;
 		}
-
 	}
 </style>

@@ -1,6 +1,11 @@
 import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { warehouseItem, warehouseOrder, warehouseOrderTag, ambassadorPathway } from '$lib/server/db/schema';
+import {
+	warehouseItem,
+	warehouseOrder,
+	warehouseOrderTag,
+	ambassadorPathway
+} from '$lib/server/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 
@@ -23,10 +28,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 
 	const [items, orders, allTags] = await Promise.all([
-		db
-			.select()
-			.from(warehouseItem)
-			.orderBy(warehouseItem.name),
+		db.select().from(warehouseItem).orderBy(warehouseItem.name),
 		db.query.warehouseOrder.findMany({
 			where: user.isAdmin ? undefined : eq(warehouseOrder.createdById, user.id),
 			with: {

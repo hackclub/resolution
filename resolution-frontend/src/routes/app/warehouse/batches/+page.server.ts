@@ -1,6 +1,15 @@
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
-import { warehouseBatch, warehouseBatchTag, warehouseOrderTemplate, warehouseOrder, warehouseOrderItem, warehouseOrderTag, warehouseItem, ambassadorPathway } from '$lib/server/db/schema';
+import {
+	warehouseBatch,
+	warehouseBatchTag,
+	warehouseOrderTemplate,
+	warehouseOrder,
+	warehouseOrderItem,
+	warehouseOrderTag,
+	warehouseItem,
+	ambassadorPathway
+} from '$lib/server/db/schema';
 import { eq, and, gte, desc, asc, sql, inArray } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
 import { fetchCheapestRate } from '$lib/server/canada-post';
@@ -97,20 +106,24 @@ export const actions: Actions = {
 		}
 		const addressCount = rows.length - 1;
 
-		const [batch] = await db.insert(warehouseBatch).values({
-			createdById: user.id,
-			templateId,
-			title: title || null,
-			csvData,
-			addressCount
-		}).returning({ id: warehouseBatch.id });
+		const [batch] = await db
+			.insert(warehouseBatch)
+			.values({
+				createdById: user.id,
+				templateId,
+				title: title || null,
+				csvData,
+				addressCount
+			})
+			.returning({ id: warehouseBatch.id });
 
 		if (tagsString && tagsString.trim()) {
-			const tags = tagsString.split(',').map((t) => t.trim()).filter((t) => t.length > 0);
+			const tags = tagsString
+				.split(',')
+				.map((t) => t.trim())
+				.filter((t) => t.length > 0);
 			if (tags.length > 0) {
-				await db.insert(warehouseBatchTag).values(
-					tags.map((tag) => ({ batchId: batch.id, tag }))
-				);
+				await db.insert(warehouseBatchTag).values(tags.map((tag) => ({ batchId: batch.id, tag })));
 			}
 		}
 
@@ -138,7 +151,8 @@ export const actions: Actions = {
 			return fail(403, { error: 'Access denied - you do not own this batch' });
 		}
 
-		await db.update(warehouseBatch)
+		await db
+			.update(warehouseBatch)
 			.set({ fieldMapping, status: 'MAPPED', updatedAt: new Date() })
 			.where(eq(warehouseBatch.id, batchId));
 
@@ -171,7 +185,8 @@ export const actions: Actions = {
 		if (!user.isAdmin && batch.createdById !== user.id) {
 			return fail(403, { error: 'Access denied - you do not own this batch' });
 		}
-		if (batch.status !== 'MAPPED') return fail(400, { error: 'Batch must be mapped before processing' });
+		if (batch.status !== 'MAPPED')
+			return fail(400, { error: 'Batch must be mapped before processing' });
 		if (!batch.fieldMapping) return fail(400, { error: 'No field mapping found' });
 
 		let mapping: Record<string, string>;
@@ -196,14 +211,26 @@ export const actions: Actions = {
 				if (colIndex === -1) return '';
 				return (row[colIndex] || '').trim();
 			};
-			return getValue('firstName') && getValue('lastName') && getValue('email') &&
-				getValue('addressLine1') && getValue('city') && getValue('stateProvince') && getValue('country');
+			return (
+				getValue('firstName') &&
+				getValue('lastName') &&
+				getValue('email') &&
+				getValue('addressLine1') &&
+				getValue('city') &&
+				getValue('stateProvince') &&
+				getValue('country')
+			);
 		}).length;
 
 		if (batch.template.items.length > 0) {
 			const templateItemIds = batch.template.items.map((ti) => ti.warehouseItemId);
 			const currentStock = await db
-				.select({ id: warehouseItem.id, name: warehouseItem.name, sku: warehouseItem.sku, quantity: warehouseItem.quantity })
+				.select({
+					id: warehouseItem.id,
+					name: warehouseItem.name,
+					sku: warehouseItem.sku,
+					quantity: warehouseItem.quantity
+				})
 				.from(warehouseItem)
 				.where(inArray(warehouseItem.id, templateItemIds));
 
@@ -214,7 +241,9 @@ export const actions: Actions = {
 				const available = stock?.quantity ?? 0;
 				if (needed > available) {
 					const name = stock?.name ?? ti.warehouseItemId;
-					return fail(400, { error: `Insufficient stock for "${name}": ${available} available, ${needed} needed for ${validOrderCount} orders` });
+					return fail(400, {
+						error: `Insufficient stock for "${name}": ${available} available, ${needed} needed for ${validOrderCount} orders`
+					});
 				}
 			}
 		}
@@ -241,7 +270,15 @@ export const actions: Actions = {
 					const stateProvince = getValue('stateProvince');
 					const rawCountry = getValue('country');
 
-					if (!firstName || !lastName || !email || !addressLine1 || !city || !stateProvince || !rawCountry) {
+					if (
+						!firstName ||
+						!lastName ||
+						!email ||
+						!addressLine1 ||
+						!city ||
+						!stateProvince ||
+						!rawCountry
+					) {
 						continue;
 					}
 
@@ -249,21 +286,24 @@ export const actions: Actions = {
 					const country = resolveCountryCode(rawCountry);
 					const resolvedState = resolveStateCode(stateProvince, country);
 
-					const [order] = await tx.insert(warehouseOrder).values({
-						createdById: user.id,
-						batchId,
-						status: 'APPROVED',
-						firstName,
-						lastName,
-						email,
-						phone: getValue('phone') || null,
-						addressLine1,
-						addressLine2: getValue('addressLine2') || null,
-						city,
-						stateProvince: resolvedState,
-						postalCode: getValue('postalCode') || null,
-						country
-					}).returning({ id: warehouseOrder.id });
+					const [order] = await tx
+						.insert(warehouseOrder)
+						.values({
+							createdById: user.id,
+							batchId,
+							status: 'APPROVED',
+							firstName,
+							lastName,
+							email,
+							phone: getValue('phone') || null,
+							addressLine1,
+							addressLine2: getValue('addressLine2') || null,
+							city,
+							stateProvince: resolvedState,
+							postalCode: getValue('postalCode') || null,
+							country
+						})
+						.returning({ id: warehouseOrder.id });
 
 					if (batch.template.items.length > 0) {
 						await tx.insert(warehouseOrderItem).values(
@@ -289,26 +329,38 @@ export const actions: Actions = {
 				if (batch.template.items.length > 0 && validOrderCount > 0) {
 					// Fetch names up-front so the concurrent-update error is useful
 					const itemNames = new Map(
-						(await tx
-							.select({ id: warehouseItem.id, name: warehouseItem.name })
-							.from(warehouseItem)
-							.where(inArray(warehouseItem.id, batch.template.items.map((ti) => ti.warehouseItemId)))
+						(
+							await tx
+								.select({ id: warehouseItem.id, name: warehouseItem.name })
+								.from(warehouseItem)
+								.where(
+									inArray(
+										warehouseItem.id,
+										batch.template.items.map((ti) => ti.warehouseItemId)
+									)
+								)
 						).map((r) => [r.id, r.name])
 					);
 					for (const ti of batch.template.items) {
 						const totalQty = ti.quantity * validOrderCount;
-						const [updated] = await tx.update(warehouseItem)
+						const [updated] = await tx
+							.update(warehouseItem)
 							.set({ quantity: sql`${warehouseItem.quantity} - ${totalQty}` })
-							.where(and(eq(warehouseItem.id, ti.warehouseItemId), gte(warehouseItem.quantity, totalQty)))
+							.where(
+								and(eq(warehouseItem.id, ti.warehouseItemId), gte(warehouseItem.quantity, totalQty))
+							)
 							.returning({ id: warehouseItem.id });
 						if (!updated) {
 							const name = itemNames.get(ti.warehouseItemId) ?? ti.warehouseItemId;
-							throw new Error(`Insufficient stock for "${name}" — another order claimed inventory while the batch was processing. Refresh and retry.`);
+							throw new Error(
+								`Insufficient stock for "${name}" — another order claimed inventory while the batch was processing. Refresh and retry.`
+							);
 						}
 					}
 				}
 
-				await tx.update(warehouseBatch)
+				await tx
+					.update(warehouseBatch)
 					.set({ status: 'PROCESSED', updatedAt: new Date() })
 					.where(eq(warehouseBatch.id, batchId));
 			});
@@ -388,7 +440,12 @@ export const actions: Actions = {
 		}
 
 		// Check inventory
-		const inventoryIssues: Array<{ itemName: string; sku: string; available: number; needed: number }> = [];
+		const inventoryIssues: Array<{
+			itemName: string;
+			sku: string;
+			available: number;
+			needed: number;
+		}> = [];
 		const validOrderCount = dataRows.filter((row) => {
 			const getValue = (field: string): string => {
 				const colName = mapping[field];
@@ -397,8 +454,15 @@ export const actions: Actions = {
 				if (colIndex === -1) return '';
 				return (row[colIndex] || '').trim();
 			};
-			return getValue('firstName') && getValue('lastName') && getValue('email') &&
-				getValue('addressLine1') && getValue('city') && getValue('stateProvince') && getValue('country');
+			return (
+				getValue('firstName') &&
+				getValue('lastName') &&
+				getValue('email') &&
+				getValue('addressLine1') &&
+				getValue('city') &&
+				getValue('stateProvince') &&
+				getValue('country')
+			);
 		}).length;
 
 		for (const ti of templateItems) {
@@ -414,7 +478,13 @@ export const actions: Actions = {
 		}
 
 		// Build list of valid orders to calculate rates for
-		const validRows: Array<{ recipient: string; country: string; postalCode?: string; province: string; itemsCostUsd: number }> = [];
+		const validRows: Array<{
+			recipient: string;
+			country: string;
+			postalCode?: string;
+			province: string;
+			itemsCostUsd: number;
+		}> = [];
 		for (const row of dataRows) {
 			const getValue = (field: string): string => {
 				const colName = mapping[field];
@@ -432,7 +502,15 @@ export const actions: Actions = {
 			const stateProvince = getValue('stateProvince');
 			const rawCountry = getValue('country');
 
-			if (!firstName || !lastName || !email || !addressLine1 || !city || !stateProvince || !rawCountry) {
+			if (
+				!firstName ||
+				!lastName ||
+				!email ||
+				!addressLine1 ||
+				!city ||
+				!stateProvince ||
+				!rawCountry
+			) {
 				continue;
 			}
 
@@ -462,20 +540,22 @@ export const actions: Actions = {
 
 		for (let i = 0; i < validRows.length; i += BATCH_SIZE) {
 			const chunk = validRows.slice(i, i + BATCH_SIZE);
-			const results = await Promise.all(chunk.map(async (row) => {
-				totalItemsCostCents += itemsCostCentsPerOrder;
-				const rate = await fetchCheapestRate({
-					country: row.country,
-					postalCode: row.postalCode,
-					province: row.province,
-					weightGrams: totalWeight,
-					lengthIn: maxLength,
-					widthIn: maxWidth,
-					heightIn: totalHeight,
-					packageType
-				});
-				return { row, rate };
-			}));
+			const results = await Promise.all(
+				chunk.map(async (row) => {
+					totalItemsCostCents += itemsCostCentsPerOrder;
+					const rate = await fetchCheapestRate({
+						country: row.country,
+						postalCode: row.postalCode,
+						province: row.province,
+						weightGrams: totalWeight,
+						lengthIn: maxLength,
+						widthIn: maxWidth,
+						heightIn: totalHeight,
+						packageType
+					});
+					return { row, rate };
+				})
+			);
 
 			for (const { row, rate } of results) {
 				if (rate) {

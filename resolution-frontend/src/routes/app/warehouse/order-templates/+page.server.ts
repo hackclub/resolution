@@ -33,13 +33,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 		db.query.warehouseOrderTemplate.findMany({
 			with: {
 				createdBy: {
-				columns: {
-					id: true,
-					firstName: true,
-					lastName: true,
-					email: true
-				}
-			},
+					columns: {
+						id: true,
+						firstName: true,
+						lastName: true,
+						email: true
+					}
+				},
 				items: {
 					with: {
 						warehouseItem: true
@@ -73,7 +73,11 @@ export const actions: Actions = {
 		try {
 			parsedItems = JSON.parse(itemsJson || '[]');
 		} catch (e) {
-			console.error('warehouse/order-templates: failed to parse items JSON', { itemsJson, error: String(e), userId: user.id });
+			console.error('warehouse/order-templates: failed to parse items JSON', {
+				itemsJson,
+				error: String(e),
+				userId: user.id
+			});
 			return fail(400, { error: 'Invalid items data: could not parse JSON' });
 		}
 
@@ -83,8 +87,14 @@ export const actions: Actions = {
 		});
 		const itemsResult = z.array(templateItemSchema).safeParse(parsedItems);
 		if (!itemsResult.success) {
-			console.error('warehouse/order-templates: items failed schema validation', { issues: itemsResult.error.issues, parsedItems, userId: user.id });
-			return fail(400, { error: `Invalid items data: ${itemsResult.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ')}` });
+			console.error('warehouse/order-templates: items failed schema validation', {
+				issues: itemsResult.error.issues,
+				parsedItems,
+				userId: user.id
+			});
+			return fail(400, {
+				error: `Invalid items data: ${itemsResult.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ')}`
+			});
 		}
 		const items = itemsResult.data;
 
@@ -142,9 +152,7 @@ export const actions: Actions = {
 			return fail(403, { error: 'Not authorized to delete this template' });
 		}
 
-		await db
-			.delete(warehouseOrderTemplate)
-			.where(eq(warehouseOrderTemplate.id, templateId));
+		await db.delete(warehouseOrderTemplate).where(eq(warehouseOrderTemplate.id, templateId));
 
 		return { success: true };
 	}

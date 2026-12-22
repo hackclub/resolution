@@ -9,7 +9,7 @@
 		return `$${(cents / 100).toFixed(2)}`;
 	}
 
-	type CategoryType = typeof data.categories[number];
+	type CategoryType = (typeof data.categories)[number];
 
 	let groupedItems = $derived(() => {
 		const groups: { category: CategoryType | null; items: typeof data.items }[] = [];
@@ -69,7 +69,10 @@
 								<tr>
 									<td class="item-photo">
 										{#if item.imageUrl}
-											<button class="photo-thumb-btn" onclick={() => expandedImage = item.imageUrl}>
+											<button
+												class="photo-thumb-btn"
+												onclick={() => (expandedImage = item.imageUrl)}
+											>
 												<img src={item.imageUrl} alt={item.name} class="photo-thumb" />
 											</button>
 										{:else}
@@ -79,7 +82,11 @@
 									<td class="item-name">{item.name}</td>
 									<td><code>{item.sku}</code></td>
 									<td>{item.sizing || '—'}</td>
-									<td>{item.packageType === 'flat' ? `${item.lengthIn}×${item.widthIn} in (flat)` : `${item.lengthIn}×${item.widthIn}×${item.heightIn} in`}</td>
+									<td>
+										{item.packageType === 'flat'
+											? `${item.lengthIn}×${item.widthIn} in (flat)`
+											: `${item.lengthIn}×${item.widthIn}×${item.heightIn} in`}
+									</td>
 									<td>{item.weightGrams} g</td>
 									<td>{formatCost(item.costCents)}</td>
 									<td>{item.quantity}</td>
@@ -94,7 +101,7 @@
 {/if}
 
 {#if expandedImage}
-	<button class="lightbox" onclick={() => expandedImage = null}>
+	<button class="lightbox" onclick={() => (expandedImage = null)}>
 		<img src={expandedImage} alt="Expanded view" />
 	</button>
 {/if}

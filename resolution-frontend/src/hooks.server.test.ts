@@ -29,11 +29,13 @@ function createMockEvent() {
 			}
 		},
 		locals: {} as Record<string, unknown>,
+		request: new Request('http://localhost/'),
+		url: new URL('http://localhost/'),
 		_cookies: cookies
 	};
 }
 
-const resolve = vi.fn(async (event: unknown) => new Response('OK'));
+const resolve = vi.fn(async () => new Response('OK'));
 
 beforeEach(() => {
 	vi.clearAllMocks();

@@ -29,7 +29,7 @@
 </svelte:head>
 
 <PlatformBackground>
-<div class="ambassador-container">
+	<div class="ambassador-container">
 		<a href="/app" class="back-link">
 			<Icon icon="back" alt="Back" size={20} />
 			Back to Dashboard
@@ -65,7 +65,10 @@
 					<div class="weeks-grid">
 						{#each weeks as week}
 							{@const weekStatus = getWeekStatus(pathway, week)}
-							<a href="/app/ambassador/{pathway.toLowerCase()}/week/{week}" class="week-card {weekStatus.status}">
+							<a
+								href="/app/ambassador/{pathway.toLowerCase()}/week/{week}"
+								class="week-card {weekStatus.status}"
+							>
 								<span class="week-number">Week {week}</span>
 								{#if weekStatus.title}
 									<span class="week-title">{weekStatus.title}</span>
@@ -98,7 +101,8 @@
 		color: #1f2d3d;
 		max-width: 1000px;
 		margin: 0 auto;
-		font-family: 'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-family:
+			'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	}
 
 	.back-link {

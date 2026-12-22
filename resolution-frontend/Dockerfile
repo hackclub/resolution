@@ -1,34 +1,19 @@
-# Stage 1: Build with bun
-FROM oven/bun:1-alpine AS builder
+FROM dhi.io/bun:1-dev AS build
 WORKDIR /app
-
 COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile --ignore-scripts
-
+RUN bun install --frozen-lockfile
 COPY . .
-RUN bun run build
+RUN bun run build && rm -rf node_modules && bun install --frozen-lockfile --production --ignore-scripts
 
-# Stage 2: Runtime image
-FROM oven/bun:1-alpine
+FROM dhi.io/bun:1
 WORKDIR /app
-
-# App artifacts
-COPY --from=builder /app/build ./build
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/bun.lock ./bun.lock
-
-# Drizzle files needed so entrypoint.sh can run drizzle-kit migrate at startup
-COPY --from=builder /app/drizzle ./drizzle
-COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
-COPY --from=builder /app/tsconfig.json ./tsconfig.json
-COPY --from=builder /app/src/lib/server/db/schema.ts ./src/lib/server/db/schema.ts
-
-COPY entrypoint.sh ./entrypoint.sh
-RUN chmod +x ./entrypoint.sh
-
-EXPOSE 3000
+COPY --from=build --chown=65532:65532 /app/build build/
+COPY --from=build --chown=65532:65532 /app/node_modules node_modules/
+COPY --from=build --chown=65532:65532 /app/drizzle drizzle/
+COPY --from=build --chown=65532:65532 /app/package.json /app/start.ts ./
 ENV NODE_ENV=production
+ENV PORT=3000
 ENV BODY_SIZE_LIMIT=10M
-
-CMD ["./entrypoint.sh"]
+USER 65532
+EXPOSE 3000
+CMD ["bun", "start.ts"]

@@ -1,6 +1,13 @@
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
-import { warehouseItem, warehouseCategory, warehouseOrder, warehouseOrderItem, warehouseOrderTag, ambassadorPathway } from '$lib/server/db/schema';
+import {
+	warehouseItem,
+	warehouseCategory,
+	warehouseOrder,
+	warehouseOrderItem,
+	warehouseOrderTag,
+	ambassadorPathway
+} from '$lib/server/db/schema';
 import { eq, and, gte, asc, sql, inArray } from 'drizzle-orm';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { createHcbTransfer, getOrgIdForPathway } from '$lib/server/hcb';
@@ -32,7 +39,10 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const [items, categories, existingTags] = await Promise.all([
 		db.select().from(warehouseItem).orderBy(asc(warehouseItem.name)),
 		db.select().from(warehouseCategory).orderBy(asc(warehouseCategory.sortOrder)),
-		db.selectDistinct({ tag: warehouseOrderTag.tag }).from(warehouseOrderTag).orderBy(asc(warehouseOrderTag.tag))
+		db
+			.selectDistinct({ tag: warehouseOrderTag.tag })
+			.from(warehouseOrderTag)
+			.orderBy(asc(warehouseOrderTag.tag))
 	]);
 
 	return { items, categories, allTags: existingTags.map((t) => t.tag) };
@@ -51,7 +61,13 @@ const createOrderFormSchema = z.object({
 	country: z.string().min(1, 'Country is required'),
 	notes: z.string().optional().nullable(),
 	tags: z.string().optional().nullable(),
-	estimatedShippingCents: z.coerce.number().int().min(0).max(MAX_SHIPPING_CENTS).optional().nullable(),
+	estimatedShippingCents: z.coerce
+		.number()
+		.int()
+		.min(0)
+		.max(MAX_SHIPPING_CENTS)
+		.optional()
+		.nullable(),
 	estimatedServiceName: z.string().optional().nullable(),
 	estimatedServiceCode: z.string().optional().nullable(),
 	packagingCategory: z.string().optional().nullable(),
@@ -118,12 +134,17 @@ export const actions: Actions = {
 		try {
 			parsed = JSON.parse(typeof itemsJson === 'string' ? itemsJson : '[]');
 		} catch (e) {
-			console.error('warehouse/orders/new: failed to parse items JSON', { error: String(e), userId: user.id });
+			console.error('warehouse/orders/new: failed to parse items JSON', {
+				error: String(e),
+				userId: user.id
+			});
 			return fail(400, { error: 'Invalid items data: could not parse JSON' });
 		}
 		const parseResult = z.array(orderItemSchema).safeParse(parsed);
 		if (!parseResult.success) {
-			return fail(400, { error: `Invalid items data: ${parseResult.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ')}` });
+			return fail(400, {
+				error: `Invalid items data: ${parseResult.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join(', ')}`
+			});
 		}
 		const items = parseResult.data;
 
@@ -133,7 +154,12 @@ export const actions: Actions = {
 
 		const itemIds = items.map((i) => i.warehouseItemId);
 		const currentStock = await db
-			.select({ id: warehouseItem.id, name: warehouseItem.name, quantity: warehouseItem.quantity, costCents: warehouseItem.costCents })
+			.select({
+				id: warehouseItem.id,
+				name: warehouseItem.name,
+				quantity: warehouseItem.quantity,
+				costCents: warehouseItem.costCents
+			})
 			.from(warehouseItem)
 			.where(inArray(warehouseItem.id, itemIds));
 
@@ -143,7 +169,9 @@ export const actions: Actions = {
 			if (!stock || stock.quantity < item.quantity) {
 				const available = stock?.quantity ?? 0;
 				const name = stock?.name ?? item.warehouseItemId;
-				return fail(400, { error: `Insufficient stock for "${name}": ${available} available, ${item.quantity} requested` });
+				return fail(400, {
+					error: `Insufficient stock for "${name}": ${available} available, ${item.quantity} requested`
+				});
 			}
 		}
 
@@ -152,31 +180,34 @@ export const actions: Actions = {
 		let orderId: string;
 		try {
 			orderId = await db.transaction(async (tx) => {
-				const [order] = await tx.insert(warehouseOrder).values({
-					createdById: user.id,
-					firstName: fields.firstName,
-					lastName: fields.lastName,
-					email: fields.email,
-					phone: fields.phone ?? null,
-					addressLine1: fields.addressLine1,
-					addressLine2: fields.addressLine2 ?? null,
-					city: fields.city,
-					stateProvince: fields.stateProvince,
-					postalCode: fields.postalCode ?? null,
-					country: fields.country,
-					notes: fields.notes ?? null,
-					status: 'APPROVED',
-					estimatedShippingCents: fields.estimatedShippingCents ?? null,
-					estimatedServiceName: fields.estimatedServiceName ?? null,
-					estimatedServiceCode: fields.estimatedServiceCode ?? null,
-					packagingCategory: fields.packagingCategory ?? null,
-					packagingLabel: fields.packagingLabel ?? null,
-					packagingLengthIn: fields.packagingLengthIn ?? null,
-					packagingWidthIn: fields.packagingWidthIn ?? null,
-					packagingHeightIn: fields.packagingHeightIn ?? null,
-					packagingSubjectToChange: fields.packagingSubjectToChange === '1',
-					billingStatus: initialBillingStatus
-				}).returning({ id: warehouseOrder.id });
+				const [order] = await tx
+					.insert(warehouseOrder)
+					.values({
+						createdById: user.id,
+						firstName: fields.firstName,
+						lastName: fields.lastName,
+						email: fields.email,
+						phone: fields.phone ?? null,
+						addressLine1: fields.addressLine1,
+						addressLine2: fields.addressLine2 ?? null,
+						city: fields.city,
+						stateProvince: fields.stateProvince,
+						postalCode: fields.postalCode ?? null,
+						country: fields.country,
+						notes: fields.notes ?? null,
+						status: 'APPROVED',
+						estimatedShippingCents: fields.estimatedShippingCents ?? null,
+						estimatedServiceName: fields.estimatedServiceName ?? null,
+						estimatedServiceCode: fields.estimatedServiceCode ?? null,
+						packagingCategory: fields.packagingCategory ?? null,
+						packagingLabel: fields.packagingLabel ?? null,
+						packagingLengthIn: fields.packagingLengthIn ?? null,
+						packagingWidthIn: fields.packagingWidthIn ?? null,
+						packagingHeightIn: fields.packagingHeightIn ?? null,
+						packagingSubjectToChange: fields.packagingSubjectToChange === '1',
+						billingStatus: initialBillingStatus
+					})
+					.returning({ id: warehouseOrder.id });
 
 				await Promise.all(
 					items.map((item) =>
@@ -192,21 +223,32 @@ export const actions: Actions = {
 				for (const item of items) {
 					const stock = stockMap.get(item.warehouseItemId);
 					const itemName = stock?.name ?? item.warehouseItemId;
-					const [updated] = await tx.update(warehouseItem)
+					const [updated] = await tx
+						.update(warehouseItem)
 						.set({ quantity: sql`${warehouseItem.quantity} - ${item.quantity}` })
-						.where(and(eq(warehouseItem.id, item.warehouseItemId), gte(warehouseItem.quantity, item.quantity)))
+						.where(
+							and(
+								eq(warehouseItem.id, item.warehouseItemId),
+								gte(warehouseItem.quantity, item.quantity)
+							)
+						)
 						.returning({ id: warehouseItem.id });
 					if (!updated) {
-						throw new Error(`Insufficient stock for "${itemName}" — another order claimed it while yours was processing. Please refresh and try again.`);
+						throw new Error(
+							`Insufficient stock for "${itemName}" — another order claimed it while yours was processing. Please refresh and try again.`
+						);
 					}
 				}
 
 				if (fields.tags) {
-					const tags = fields.tags.split(',').map((t) => t.trim()).filter((t) => t.length > 0);
+					const tags = fields.tags
+						.split(',')
+						.map((t) => t.trim())
+						.filter((t) => t.length > 0);
 					if (tags.length > 0) {
-						await tx.insert(warehouseOrderTag).values(
-							tags.map((tag) => ({ orderId: order.id, tag }))
-						);
+						await tx
+							.insert(warehouseOrderTag)
+							.values(tags.map((tag) => ({ orderId: order.id, tag })));
 					}
 				}
 
@@ -243,19 +285,26 @@ export const actions: Actions = {
 								totalCents,
 								`Warehouse order #${orderId} by ${fields.firstName} ${fields.lastName}`
 							);
-							await db.update(warehouseOrder)
+							await db
+								.update(warehouseOrder)
 								.set({ billingStatus: 'CHARGED', updatedAt: new Date() })
 								.where(eq(warehouseOrder.id, orderId));
 						} catch (e: any) {
 							const reason = e?.message ? String(e.message).slice(0, 500) : 'Unknown error';
 							console.error(`HCB transfer failed for order ${orderId}:`, reason);
-							await db.update(warehouseOrder)
-								.set({ billingStatus: 'FAILED', billingFailureReason: reason, updatedAt: new Date() })
+							await db
+								.update(warehouseOrder)
+								.set({
+									billingStatus: 'FAILED',
+									billingFailureReason: reason,
+									updatedAt: new Date()
+								})
 								.where(eq(warehouseOrder.id, orderId));
 						}
 					} else {
 						// No dollars to charge — mark as charged (nothing owed)
-						await db.update(warehouseOrder)
+						await db
+							.update(warehouseOrder)
 							.set({ billingStatus: 'CHARGED', updatedAt: new Date() })
 							.where(eq(warehouseOrder.id, orderId));
 					}

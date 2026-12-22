@@ -72,147 +72,183 @@
 </svelte:head>
 
 <div class="admin-container">
-		<header>
-			<div>
-				<h1>Admin Dashboard</h1>
-				<a href="/app" class="back-link">← Back to App</a>
-			</div>
-		</header>
+	<header>
+		<div>
+			<h1>Admin Dashboard</h1>
+			<a href="/app" class="back-link">← Back to App</a>
+		</div>
+	</header>
 
-		<section class="analytics">
-			<div class="stat-card">
-				<span class="stat-value">{data.analytics.totalUsers}</span>
-				<span class="stat-label">Total Users</span>
-			</div>
-			<div class="stat-card">
-				<span class="stat-value">{data.analytics.activeEnrollments}</span>
-				<span class="stat-label">Active Enrollments</span>
-			</div>
-			<div class="stat-card">
-				<span class="stat-value">{data.analytics.completedWorkshops}</span>
-				<span class="stat-label">Completed Workshops</span>
-			</div>
-			<div class="stat-card">
-				<span class="stat-value">{data.analytics.shippedProjects}</span>
-				<span class="stat-label">Shipped Projects</span>
-			</div>
-		</section>
+	<section class="analytics">
+		<div class="stat-card">
+			<span class="stat-value">{data.analytics.totalUsers}</span>
+			<span class="stat-label">Total Users</span>
+		</div>
+		<div class="stat-card">
+			<span class="stat-value">{data.analytics.activeEnrollments}</span>
+			<span class="stat-label">Active Enrollments</span>
+		</div>
+		<div class="stat-card">
+			<span class="stat-value">{data.analytics.completedWorkshops}</span>
+			<span class="stat-label">Completed Workshops</span>
+		</div>
+		<div class="stat-card">
+			<span class="stat-value">{data.analytics.shippedProjects}</span>
+			<span class="stat-label">Shipped Projects</span>
+		</div>
+	</section>
 
-		<section class="users-section">
-			<div class="users-header">
-				<h2>Users ({filteredUsers.length})</h2>
-				<div class="filters">
-					<select bind:value={roleFilter} class="role-filter" aria-label="Filter users by role or eligibility">
-						{#each ROLE_FILTERS as filter (filter.value)}
-							<option value={filter.value}>{filter.label}</option>
-						{/each}
-					</select>
-					<input
-						type="text"
-						placeholder="Search users..."
-						aria-label="Search users by name or email"
-						bind:value={searchQuery}
-						class="search-input"
-					/>
-				</div>
+	<section class="users-section">
+		<div class="users-header">
+			<h2>Users ({filteredUsers.length})</h2>
+			<div class="filters">
+				<select
+					bind:value={roleFilter}
+					class="role-filter"
+					aria-label="Filter users by role or eligibility"
+				>
+					{#each ROLE_FILTERS as filter (filter.value)}
+						<option value={filter.value}>{filter.label}</option>
+					{/each}
+				</select>
+				<input
+					type="text"
+					placeholder="Search users..."
+					aria-label="Search users by name or email"
+					bind:value={searchQuery}
+					class="search-input"
+				/>
 			</div>
+		</div>
 
-			<div class="users-table-wrapper">
-				<table class="users-table">
-					<thead>
+		<div class="users-table-wrapper">
+			<table class="users-table">
+				<thead>
+					<tr>
+						<th>Name</th>
+						<th>Email</th>
+						<th>Slack ID</th>
+						<th>Admin</th>
+						<th>Ambassador</th>
+						<th>Reviewer</th>
+						<th>YSWS</th>
+						<th>Joined</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each filteredUsers as u (u.id)}
+						{@const userPathways = getUserAmbassadorPathways(u.id)}
+						{@const reviewerPathways = getUserReviewerPathways(u.id)}
 						<tr>
-							<th>Name</th>
-							<th>Email</th>
-							<th>Slack ID</th>
-							<th>Admin</th>
-							<th>Ambassador</th>
-							<th>Reviewer</th>
-							<th>YSWS</th>
-							<th>Joined</th>
-							<th>Actions</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each filteredUsers as u (u.id)}
-							{@const userPathways = getUserAmbassadorPathways(u.id)}
-							{@const reviewerPathways = getUserReviewerPathways(u.id)}
-							<tr>
-								<td>{u.firstName || ''} {u.lastName || ''}</td>
-								<td>{u.email}</td>
-								<td>{u.slackId || '-'}</td>
-								<td>
-									<span class="badge" class:admin={u.isAdmin}>{u.isAdmin ? 'Yes' : 'No'}</span>
-								</td>
-								<td>
-									{#if userPathways.length > 0}
-										<div class="pathway-badges">
-											{#each userPathways as pathway}
-												<span class="badge ambassador">{pathwayLabels[pathway]}</span>
-											{/each}
-										</div>
-									{:else}
-										<span class="badge">-</span>
-									{/if}
-								</td>
-								<td>
-									{#if reviewerPathways.length > 0}
-										<div class="pathway-badges">
-											{#each reviewerPathways as pathway}
-												<span class="badge reviewer">{pathwayLabels[pathway]}</span>
-											{/each}
-										</div>
-									{:else}
-										<span class="badge">-</span>
-									{/if}
-								</td>
-								<td>
-									<span class="badge" class:eligible={u.yswsEligible}>{u.yswsEligible ? 'Yes' : 'No'}</span>
-								</td>
-								<td>{new Date(u.createdAt).toLocaleDateString()}</td>
-								<td class="actions">
-									<form method="POST" action="?/toggleAdmin" use:enhance>
-										<input type="hidden" name="userId" value={u.id} />
-										<button type="submit" class="action-btn">
-											{u.isAdmin ? 'Remove Admin' : 'Make Admin'}
-										</button>
-									</form>
-									<button type="button" class="action-btn ambassador-btn" onclick={() => ambassadorModal = { userId: u.id, userName: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email }}>
-										Ambassador
+							<td>{u.firstName || ''} {u.lastName || ''}</td>
+							<td>{u.email}</td>
+							<td>{u.slackId || '-'}</td>
+							<td>
+								<span class="badge" class:admin={u.isAdmin}>{u.isAdmin ? 'Yes' : 'No'}</span>
+							</td>
+							<td>
+								{#if userPathways.length > 0}
+									<div class="pathway-badges">
+										{#each userPathways as pathway}
+											<span class="badge ambassador">{pathwayLabels[pathway]}</span>
+										{/each}
+									</div>
+								{:else}
+									<span class="badge">-</span>
+								{/if}
+							</td>
+							<td>
+								{#if reviewerPathways.length > 0}
+									<div class="pathway-badges">
+										{#each reviewerPathways as pathway}
+											<span class="badge reviewer">{pathwayLabels[pathway]}</span>
+										{/each}
+									</div>
+								{:else}
+									<span class="badge">-</span>
+								{/if}
+							</td>
+							<td>
+								<span class="badge" class:eligible={u.yswsEligible}>
+									{u.yswsEligible ? 'Yes' : 'No'}
+								</span>
+							</td>
+							<td>{new Date(u.createdAt).toLocaleDateString()}</td>
+							<td class="actions">
+								<form method="POST" action="?/toggleAdmin" use:enhance>
+									<input type="hidden" name="userId" value={u.id} />
+									<button type="submit" class="action-btn">
+										{u.isAdmin ? 'Remove Admin' : 'Make Admin'}
 									</button>
-									<button type="button" class="action-btn reviewer-btn" onclick={() => reviewerModal = { userId: u.id, userName: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email }}>
-										Reviewer
-									</button>
-									{#if confirmDelete === u.id}
-										<form method="POST" action="?/deleteUser" use:enhance={() => {
+								</form>
+								<button
+									type="button"
+									class="action-btn ambassador-btn"
+									onclick={() =>
+										(ambassadorModal = {
+											userId: u.id,
+											userName: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email
+										})
+									}
+								>
+									Ambassador
+								</button>
+								<button
+									type="button"
+									class="action-btn reviewer-btn"
+									onclick={() =>
+										(reviewerModal = {
+											userId: u.id,
+											userName: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email
+										})
+									}
+								>
+									Reviewer
+								</button>
+								{#if confirmDelete === u.id}
+									<form
+										method="POST"
+										action="?/deleteUser"
+										use:enhance={() => {
 											return async ({ update }) => {
 												await update();
 												confirmDelete = null;
 											};
-										}}>
-											<input type="hidden" name="userId" value={u.id} />
-											<button type="submit" class="action-btn danger">Confirm</button>
-											<button type="button" class="action-btn" onclick={() => (confirmDelete = null)}>Cancel</button>
-										</form>
-									{:else}
-										<button type="button" class="action-btn danger" onclick={() => (confirmDelete = u.id)}>Delete</button>
-									{/if}
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
+										}}
+									>
+										<input type="hidden" name="userId" value={u.id} />
+										<button type="submit" class="action-btn danger">Confirm</button>
+										<button type="button" class="action-btn" onclick={() => (confirmDelete = null)}>
+											Cancel
+										</button>
+									</form>
+								{:else}
+									<button
+										type="button"
+										class="action-btn danger"
+										onclick={() => (confirmDelete = u.id)}
+									>
+										Delete
+									</button>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</section>
 
 	{#if ambassadorModal}
 		{@const userPathways = getUserAmbassadorPathways(ambassadorModal.userId)}
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => ambassadorModal = null}>
+		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => (ambassadorModal = null)}>
 			<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 			<div class="modal" role="dialog" tabindex="-1" onclick={(e) => e.stopPropagation()}>
 				<h3>Manage Ambassador: {ambassadorModal.userName}</h3>
 				<p class="modal-subtitle">Assign pathways this user can edit</p>
-				
+
 				<div class="pathway-list">
 					{#each data.pathways as pathway}
 						{@const isAssigned = userPathways.includes(pathway)}
@@ -235,7 +271,7 @@
 					{/each}
 				</div>
 
-				<button class="close-btn" onclick={() => ambassadorModal = null}>Close</button>
+				<button class="close-btn" onclick={() => (ambassadorModal = null)}>Close</button>
 			</div>
 		</div>
 	{/if}
@@ -243,12 +279,12 @@
 	{#if reviewerModal}
 		{@const userPathways = getUserReviewerPathways(reviewerModal.userId)}
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => reviewerModal = null}>
+		<div class="modal-overlay" role="button" tabindex="-1" onclick={() => (reviewerModal = null)}>
 			<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 			<div class="modal" role="dialog" tabindex="-1" onclick={(e) => e.stopPropagation()}>
 				<h3>Manage Reviewer: {reviewerModal.userName}</h3>
 				<p class="modal-subtitle">Assign pathways this user can review</p>
-				
+
 				<div class="pathway-list">
 					{#each data.pathways as pathway}
 						{@const isAssigned = userPathways.includes(pathway)}
@@ -271,7 +307,7 @@
 					{/each}
 				</div>
 
-				<button class="close-btn" onclick={() => reviewerModal = null}>Close</button>
+				<button class="close-btn" onclick={() => (reviewerModal = null)}>Close</button>
 			</div>
 		</div>
 	{/if}
@@ -284,7 +320,8 @@
 		color: #1f2d3d;
 		max-width: 1000px;
 		margin: 0 auto;
-		font-family: 'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-family:
+			'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 		background: #fff;
 	}
 

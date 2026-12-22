@@ -1,12 +1,17 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { env } from '$env/dynamic/private';
 import { requireAuth } from '$lib/server/auth/guard';
 import { validateJson, shippingRateSchema } from '$lib/server/validation';
 import { db } from '$lib/server/db';
 import { ambassadorPathway } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
-import { GRAMS_TO_KG, inchesToCm, fetchRates, getLetterMailOptions, calculateZonosDuties } from '$lib/server/canada-post';
+import {
+	GRAMS_TO_KG,
+	inchesToCm,
+	fetchRates,
+	getLetterMailOptions,
+	calculateZonosDuties
+} from '$lib/server/canada-post';
 import { getCadToUsdRate } from '$lib/server/exchange-rate';
 import { fetchChitChatsRates } from '$lib/server/chit-chats';
 import { selectPackaging } from '$lib/server/packaging';
@@ -29,7 +34,7 @@ export const POST: RequestHandler = async (event) => {
 		throw error(400, 'Postal/ZIP code is required for Canadian and US destinations');
 	}
 
-	if (!env.CP_ORIGIN_POSTAL_CODE) {
+	if (!process.env.CP_ORIGIN_POSTAL_CODE) {
 		throw error(500, 'Canada Post API not configured');
 	}
 
@@ -48,7 +53,13 @@ export const POST: RequestHandler = async (event) => {
 	const widthCm = inchesToCm(packaging.widthIn);
 	const heightCm = inchesToCm(packaging.heightIn);
 
-	const lettermailOptions = getLetterMailOptions(packaging.weightGrams, lengthCm, widthCm, heightCm, data.country);
+	const lettermailOptions = getLetterMailOptions(
+		packaging.weightGrams,
+		lengthCm,
+		widthCm,
+		heightCm,
+		data.country
+	);
 
 	let parcelRates: Array<{
 		serviceName: string;
@@ -59,7 +70,14 @@ export const POST: RequestHandler = async (event) => {
 		currency: string;
 	}> = [];
 	try {
-		parcelRates = await fetchRates({ country: data.country, postalCode: data.postalCode, weightKg, lengthCm, widthCm, heightCm });
+		parcelRates = await fetchRates({
+			country: data.country,
+			postalCode: data.postalCode,
+			weightKg,
+			lengthCm,
+			widthCm,
+			heightCm
+		});
 	} catch (err) {
 		console.error('Parcel rate lookup failed:', err);
 	}
@@ -73,7 +91,7 @@ export const POST: RequestHandler = async (event) => {
 		currency: string;
 	}> = [];
 	try {
-		if (env.CHITCHATS_ACCESS_TOKEN && env.CHITCHATS_CLIENT_ID) {
+		if (process.env.CHITCHATS_ACCESS_TOKEN && process.env.CHITCHATS_CLIENT_ID) {
 			chitChatsRates = await fetchChitChatsRates({
 				country: data.country,
 				postalCode: data.postalCode,
@@ -85,7 +103,7 @@ export const POST: RequestHandler = async (event) => {
 				lengthIn: packaging.lengthIn,
 				widthIn: packaging.widthIn,
 				heightIn: packaging.heightIn,
-				valueCad: 1.00
+				valueCad: 1.0
 			});
 		}
 	} catch (err) {
@@ -96,7 +114,10 @@ export const POST: RequestHandler = async (event) => {
 
 	let zonosDuties = null;
 	if (data.country === 'US' && data.items.length > 0) {
-		const cheapestRate = allRates.reduce((min, r) => r.priceDetails.total < min ? r.priceDetails.total : min, Infinity);
+		const cheapestRate = allRates.reduce(
+			(min, r) => (r.priceDetails.total < min ? r.priceDetails.total : min),
+			Infinity
+		);
 		const cadToUsd = await getCadToUsdRate();
 		const shippingCostCad = cheapestRate !== Infinity ? cheapestRate / cadToUsd : 0;
 
@@ -121,7 +142,7 @@ export const POST: RequestHandler = async (event) => {
 	return json({
 		rates: allRates,
 		packaging,
-		origin: env.CP_ORIGIN_POSTAL_CODE,
+		origin: process.env.CP_ORIGIN_POSTAL_CODE,
 		destination: {
 			country: data.country,
 			city: data.city,

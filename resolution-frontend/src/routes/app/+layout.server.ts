@@ -14,9 +14,10 @@ async function getCachedActiveSeason() {
 		return activeSeasonCache;
 	}
 
-	activeSeasonCache = await db.query.programSeason.findFirst({
-		where: eq(programSeason.isActive, true)
-	}) ?? null;
+	activeSeasonCache =
+		(await db.query.programSeason.findFirst({
+			where: eq(programSeason.isActive, true)
+		})) ?? null;
 	activeSeasonCacheExpiresAt = Date.now() + ACTIVE_SEASON_CACHE_MS;
 	return activeSeasonCache;
 }
@@ -26,7 +27,12 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		throw redirect(302, '/api/auth/login');
 	}
 
-	const activeSeason = await timed(locals, 'season', getCachedActiveSeason, 'active season (cached)');
+	const activeSeason = await timed(
+		locals,
+		'season',
+		getCachedActiveSeason,
+		'active season (cached)'
+	);
 
 	const enrollment = activeSeason
 		? await timed(

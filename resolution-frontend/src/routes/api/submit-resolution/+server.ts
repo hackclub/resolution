@@ -1,4 +1,3 @@
-import { env } from '$env/dynamic/private';
 import Airtable from 'airtable';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { submitResolutionSchema } from '$lib/server/validation';
@@ -10,14 +9,20 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		const { email } = submitResolutionSchema.parse(body);
 		const ip = getClientAddress();
 
-		if (!env.AIRTABLE_API_TOKEN || !env.AIRTABLE_BASE_ID || !env.AIRTABLE_TABLE_ID) {
+		if (
+			!process.env.AIRTABLE_API_TOKEN ||
+			!process.env.AIRTABLE_BASE_ID ||
+			!process.env.AIRTABLE_TABLE_ID
+		) {
 			console.error('Missing Airtable configuration');
 			return json({ error: 'Server configuration error' }, { status: 500 });
 		}
 
-		const base = new Airtable({ apiKey: env.AIRTABLE_API_TOKEN }).base(env.AIRTABLE_BASE_ID);
+		const base = new Airtable({ apiKey: process.env.AIRTABLE_API_TOKEN }).base(
+			process.env.AIRTABLE_BASE_ID
+		);
 
-		await base(env.AIRTABLE_TABLE_ID).create([
+		await base(process.env.AIRTABLE_TABLE_ID).create([
 			{
 				fields: {
 					Email: email,

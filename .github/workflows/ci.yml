@@ -2,53 +2,51 @@ name: CI
 
 on:
   push:
-    branches: [main, warehouse-dev]
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
     working-directory: resolution-frontend
 
 jobs:
-  typecheck:
-    name: Typecheck
+  check:
+    name: Lint, typecheck, test
     runs-on: ubuntu-latest
-    env:
-      HACK_CLUB_CDN_API_KEY: ${{ github.event_name == 'pull_request' && 'placeholder-key' || secrets.HACK_CLUB_CDN_API_KEY }}
     steps:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
       - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run knip
       - run: bun run check
-
-  test:
-    name: Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun test --coverage
-
-  security:
-    name: Security Audit
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v6
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun audit --audit-level=critical
+      - run: bun run test
 
   build:
-    name: Build
-    needs: [typecheck, test]
+    name: Docker build
     runs-on: ubuntu-latest
-    env:
-      HACK_CLUB_CDN_API_KEY: ${{ github.event_name == 'pull_request' && 'placeholder-key' || secrets.HACK_CLUB_CDN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build resolution-frontend
+        working-directory: .
+
+  security:
+    name: Security audit
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bun run build
-      
+      - run: bun audit --audit-level=high

@@ -1,4 +1,3 @@
-import { env } from '$env/dynamic/private';
 import type { RateOption } from './canada-post';
 import { getCadToUsdRate } from './exchange-rate';
 import { arrayBufferToBase64 } from './utils';
@@ -15,13 +14,14 @@ function formatHsCode(code: string | null | undefined): string {
 	return digits;
 }
 
-
-export function getChitChatsConfig(): { baseUrl: string; accessToken: string; clientId: string } {
-	const accessToken = env.CHITCHATS_ACCESS_TOKEN;
-	const clientId = env.CHITCHATS_CLIENT_ID;
+function getChitChatsConfig(): { baseUrl: string; accessToken: string; clientId: string } {
+	const accessToken = process.env.CHITCHATS_ACCESS_TOKEN;
+	const clientId = process.env.CHITCHATS_CLIENT_ID;
 
 	if (!accessToken || !clientId) {
-		throw new Error('Chit Chats not configured: CHITCHATS_ACCESS_TOKEN and CHITCHATS_CLIENT_ID required');
+		throw new Error(
+			'Chit Chats not configured: CHITCHATS_ACCESS_TOKEN and CHITCHATS_CLIENT_ID required'
+		);
 	}
 
 	return {
@@ -42,9 +42,15 @@ export async function createChitChatsShipment(params: {
 	const { order, weightGrams, lengthIn, widthIn, heightIn } = params;
 
 	const items = (order.items || []).filter((oi: any) => oi.warehouseItem);
-	const totalValue = items.length > 0
-		? items.reduce((sum: number, oi: any) => sum + (oi.warehouseItem.costCents / 100) * oi.quantity, 0).toFixed(2)
-		: '1.00';
+	const totalValue =
+		items.length > 0
+			? items
+					.reduce(
+						(sum: number, oi: any) => sum + (oi.warehouseItem.costCents / 100) * oi.quantity,
+						0
+					)
+					.toFixed(2)
+			: '1.00';
 
 	const isThickEnvelope = lengthIn <= 15 && widthIn <= 10 && heightIn <= 1;
 	const packageType = isThickEnvelope ? 'thick_envelope' : 'parcel';
@@ -54,7 +60,9 @@ export async function createChitChatsShipment(params: {
 		address_1: order.addressLine1,
 		address_2: order.addressLine2 || undefined,
 		city: order.city,
-		...((order.country === 'CA' || order.country === 'US') && order.stateProvince ? { province_code: order.stateProvince } : {}),
+		...((order.country === 'CA' || order.country === 'US') && order.stateProvince
+			? { province_code: order.stateProvince }
+			: {}),
 		postal_code: order.postalCode || '',
 		country_code: order.country,
 		email: order.email || undefined,
@@ -81,11 +89,11 @@ export async function createChitChatsShipment(params: {
 			weight: oi.warehouseItem.weightGrams * oi.quantity,
 			weight_unit: 'g',
 			manufacturer_id: 'HACKCLUB',
-			manufacturer_contact: env.CP_SENDER_NAME || 'Hack Club',
-			manufacturer_street: env.CP_SENDER_ADDRESS || '',
-			manufacturer_city: env.CP_SENDER_CITY || '',
-			manufacturer_postal_code: (env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, ''),
-			manufacturer_province_code: env.CP_SENDER_PROVINCE || '',
+			manufacturer_contact: process.env.CP_SENDER_NAME || 'Hack Club',
+			manufacturer_street: process.env.CP_SENDER_ADDRESS || '',
+			manufacturer_city: process.env.CP_SENDER_CITY || '',
+			manufacturer_postal_code: (process.env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, ''),
+			manufacturer_province_code: process.env.CP_SENDER_PROVINCE || '',
 			manufacturer_country_code: 'CA'
 		}))
 	};
@@ -207,7 +215,9 @@ export async function fetchChitChatsRates(params: {
 		name: params.name,
 		address_1: params.address1,
 		city: params.city,
-		...((params.country === 'CA' || params.country === 'US') && params.province ? { province_code: params.province } : {}),
+		...((params.country === 'CA' || params.country === 'US') && params.province
+			? { province_code: params.province }
+			: {}),
 		postal_code: params.postalCode || '',
 		country_code: params.country,
 		package_contents: 'merchandise',
@@ -223,23 +233,25 @@ export async function fetchChitChatsRates(params: {
 		postage_type: 'unknown',
 		ship_date: 'today',
 		description: 'Merchandise',
-		line_items: [{
-			quantity: 1,
-			description: 'Merchandise',
-			value_amount: params.valueCad.toFixed(2),
-			currency_code: 'cad',
-			origin_country: 'CA',
-			hs_tariff_code: '7117199000',
-			weight: params.weightGrams,
-			weight_unit: 'g',
-			manufacturer_id: 'HACKCLUB',
-			manufacturer_contact: env.CP_SENDER_NAME || 'Hack Club',
-			manufacturer_street: env.CP_SENDER_ADDRESS || '',
-			manufacturer_city: env.CP_SENDER_CITY || '',
-			manufacturer_postal_code: (env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, ''),
-			manufacturer_province_code: env.CP_SENDER_PROVINCE || '',
-			manufacturer_country_code: 'CA'
-		}]
+		line_items: [
+			{
+				quantity: 1,
+				description: 'Merchandise',
+				value_amount: params.valueCad.toFixed(2),
+				currency_code: 'cad',
+				origin_country: 'CA',
+				hs_tariff_code: '7117199000',
+				weight: params.weightGrams,
+				weight_unit: 'g',
+				manufacturer_id: 'HACKCLUB',
+				manufacturer_contact: process.env.CP_SENDER_NAME || 'Hack Club',
+				manufacturer_street: process.env.CP_SENDER_ADDRESS || '',
+				manufacturer_city: process.env.CP_SENDER_CITY || '',
+				manufacturer_postal_code: (process.env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, ''),
+				manufacturer_province_code: process.env.CP_SENDER_PROVINCE || '',
+				manufacturer_country_code: 'CA'
+			}
+		]
 	};
 
 	const createRes = await fetch(`${baseUrl}/shipments`, {

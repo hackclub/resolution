@@ -6,10 +6,7 @@ import { error, redirect } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ params, cookies, locals }) => {
 	const link = await db.query.referralLink.findFirst({
-		where: and(
-			eq(referralLink.code, params.code),
-			eq(referralLink.isActive, true)
-		)
+		where: and(eq(referralLink.code, params.code), eq(referralLink.isActive, true))
 	});
 
 	if (!link) {

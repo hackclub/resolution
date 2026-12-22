@@ -42,11 +42,11 @@
 		<header>
 			<h1>Welcome, {data.user.firstName || data.user.email}!</h1>
 			<div class="header-actions">
-			{#if data.isAmbassador || data.user.isAdmin}
-				<a href="/app/warehouse" class="warehouse-btn">Warehouse</a>
-			{/if}
-			{#if data.isReviewer || data.user.isAdmin}
-				<a href="/app/reviewer" class="reviewer-btn">Reviewer</a>
+				{#if data.isAmbassador || data.user.isAdmin}
+					<a href="/app/warehouse" class="warehouse-btn">Warehouse</a>
+				{/if}
+				{#if data.isReviewer || data.user.isAdmin}
+					<a href="/app/reviewer" class="reviewer-btn">Reviewer</a>
 				{/if}
 				{#if data.isAmbassador}
 					<a href="/app/ambassador" class="ambassador-btn">Ambassador</a>
@@ -65,7 +65,9 @@
 		<main>
 			<div class="pathway-section">
 				<div class="pathway-header">
-					<h2>{isEditing ? 'Choose your pathways (You can change these later)' : 'Your Pathways'}</h2>
+					<h2>
+						{isEditing ? 'Choose your pathways (You can change these later)' : 'Your Pathways'}
+					</h2>
 					{#if !isEditing && data.selectedPathways.length > 0}
 						<button type="button" class="edit-btn" onclick={startEditing}>
 							<Icon icon="edit" alt="Edit" size={16} />
@@ -98,16 +100,8 @@
 								{/if}
 							</button>
 						{:else if isSelected}
-							<a
-								href="/app/pathway/{pathway.id.toLowerCase()}"
-								class="option-card selected"
-							>
-								<Icon
-									icon={pathway.icon}
-									color={pathway.color}
-									alt={pathway.label}
-									size={48}
-								/>
+							<a href="/app/pathway/{pathway.id.toLowerCase()}" class="option-card selected">
+								<Icon icon={pathway.icon} color={pathway.color} alt={pathway.label} size={48} />
 								<span class="label">{pathway.label}</span>
 							</a>
 						{/if}
@@ -130,11 +124,20 @@
 						>
 							<input type="hidden" name="pathways" value={JSON.stringify(selectedPathways)} />
 							{#if data.selectedPathways.length > 0}
-								<button type="button" class="cancel-btn" onclick={cancelEditing} disabled={isSaving}>
+								<button
+									type="button"
+									class="cancel-btn"
+									onclick={cancelEditing}
+									disabled={isSaving}
+								>
 									Cancel
 								</button>
 							{/if}
-							<button type="submit" class="save-btn" disabled={selectedPathways.length === 0 || isSaving}>
+							<button
+								type="submit"
+								class="save-btn"
+								disabled={selectedPathways.length === 0 || isSaving}
+							>
 								{isSaving ? 'Saving...' : 'Save Pathways'}
 							</button>
 						</form>
@@ -292,7 +295,11 @@
 		border: 2px solid #af98ff;
 		border-radius: 16px;
 		cursor: pointer;
-		transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+		transition:
+			transform 0.2s ease,
+			background 0.2s ease,
+			border-color 0.2s ease,
+			opacity 0.2s ease;
 		font-family: 'Kodchasan', sans-serif;
 		text-decoration: none;
 	}

@@ -33,7 +33,11 @@
 		return map[status] || '';
 	}
 
-	function formatCreatorName(creator: { firstName: string | null; lastName: string | null; email: string }): string {
+	function formatCreatorName(creator: {
+		firstName: string | null;
+		lastName: string | null;
+		email: string;
+	}): string {
 		const name = [creator.firstName, creator.lastName].filter(Boolean).join(' ');
 		return name || creator.email;
 	}
@@ -56,7 +60,17 @@
 	let qzStatus = $state<'connecting' | 'connected' | 'error'>('connecting');
 	let labelLoading = $state<Record<string, boolean>>({});
 	let labelErrors = $state<Record<string, string>>({});
-	let labelResults = $state<Record<string, { trackingNumber: string | null; labelUrl: string | null; packingSlipBase64: string; shippingMethod: string }>>({});
+	let labelResults = $state<
+		Record<
+			string,
+			{
+				trackingNumber: string | null;
+				labelUrl: string | null;
+				packingSlipBase64: string;
+				shippingMethod: string;
+			}
+		>
+	>({});
 
 	function getQZSettings(): { printer: string; dpi: number } {
 		try {
@@ -70,10 +84,13 @@
 		const maxWait = 5000;
 		const start = Date.now();
 		while (!(window as any).qz && Date.now() - start < maxWait) {
-			await new Promise(r => setTimeout(r, 100));
+			await new Promise((r) => setTimeout(r, 100));
 		}
 		qz = (window as any).qz;
-		if (!qz) { qzStatus = 'error'; return; }
+		if (!qz) {
+			qzStatus = 'error';
+			return;
+		}
 
 		// Only set up signing if certificate is configured; otherwise QZ runs in demo/unsigned mode
 		try {
@@ -81,12 +98,19 @@
 			if (certRes.ok) {
 				const certText = await certRes.text();
 				if (certText && !certText.includes('not configured')) {
-					qz.security.setCertificatePromise(function(resolve: any) { resolve(certText); });
+					qz.security.setCertificatePromise(function (resolve: any) {
+						resolve(certText);
+					});
 					qz.security.setSignatureAlgorithm('SHA512');
-					qz.security.setSignaturePromise(function(toSign: string) {
-						return function(resolve: any, reject: any) {
-							fetch('/api/qz/sign', { method: 'POST', cache: 'no-store', body: toSign, headers: { 'Content-Type': 'text/plain' } })
-								.then((r: Response) => r.ok ? resolve(r.text()) : reject(r.text()))
+					qz.security.setSignaturePromise(function (toSign: string) {
+						return function (resolve: any, reject: any) {
+							fetch('/api/qz/sign', {
+								method: 'POST',
+								cache: 'no-store',
+								body: toSign,
+								headers: { 'Content-Type': 'text/plain' }
+							})
+								.then((r: Response) => (r.ok ? resolve(r.text()) : reject(r.text())))
 								.catch((err: any) => reject(err));
 						};
 					});
@@ -97,17 +121,27 @@
 		try {
 			if (!qz.websocket.isActive()) await qz.websocket.connect();
 			qzStatus = 'connected';
-		} catch { qzStatus = 'error'; }
+		} catch {
+			qzStatus = 'error';
+		}
 	}
 
 	async function printAll(result: { labelUrl: string | null; packingSlipBase64: string }) {
 		if (!qz || qzStatus !== 'connected') return;
 		const settings = getQZSettings();
-		if (!settings.printer) { alert('No printer selected. Go to Settings to configure.'); return; }
-		const config = () => qz.configs.create(settings.printer, {
-			colorType: 'blackwhite', density: settings.dpi, units: 'in',
-			rasterize: true, interpolation: 'nearest-neighbor', size: { width: 4, height: 6 }
-		});
+		if (!settings.printer) {
+			alert('No printer selected. Go to Settings to configure.');
+			return;
+		}
+		const config = () =>
+			qz.configs.create(settings.printer, {
+				colorType: 'blackwhite',
+				density: settings.dpi,
+				units: 'in',
+				rasterize: true,
+				interpolation: 'nearest-neighbor',
+				size: { width: 4, height: 6 }
+			});
 
 		// Print label
 		if (result.labelUrl) {
@@ -119,7 +153,11 @@
 		// Print packing slip
 		if (result.packingSlipBase64) {
 			const rawText = decodeURIComponent(escape(atob(result.packingSlipBase64)));
-			const escapedText = rawText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+			const escapedText = rawText
+				.replace(/&/g, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;');
 			const html = `<pre style="font-family:monospace;font-size:11px;padding:10px;white-space:pre-wrap;">${escapedText}</pre>`;
 			await qz.print(config(), [{ type: 'html', format: 'plain', data: html }]);
 		}
@@ -145,7 +183,12 @@
 			// Update the order status in local data — reassign to trigger Svelte 5 reactivity
 			data.orders = data.orders.map((o: any) =>
 				o.id === orderId
-					? { ...o, status: 'SHIPPED', trackingNumber: result.trackingNumber, labelUrl: result.labelUrl }
+					? {
+							...o,
+							status: 'SHIPPED',
+							trackingNumber: result.trackingNumber,
+							labelUrl: result.labelUrl
+						}
 					: o
 			);
 		} catch (e: any) {
@@ -155,7 +198,9 @@
 		}
 	}
 
-	$effect(() => { initQZ(); });
+	$effect(() => {
+		initQZ();
+	});
 </script>
 
 <svelte:head>
@@ -168,18 +213,26 @@
 	{:else if qzStatus === 'connected'}
 		<span class="qz-indicator qz-connected">🖨️ Printer ready</span>
 	{:else}
-		<span class="qz-indicator qz-error">✗ QZ Tray not connected — <a href="/app/warehouse/settings">Settings</a></span>
+		<span class="qz-indicator qz-error">
+			✗ QZ Tray not connected — <a href="/app/warehouse/settings">Settings</a>
+		</span>
 	{/if}
 </div>
 
 <div class="filter-bar">
 	<div class="status-filters">
 		<span class="filter-label">Status:</span>
-		<button class="filter-btn" class:active={!statusFilter} onclick={() => statusFilter = null}>All ({data.orders.length})</button>
+		<button class="filter-btn" class:active={!statusFilter} onclick={() => (statusFilter = null)}>
+			All ({data.orders.length})
+		</button>
 		{#each statuses as s}
 			{@const count = data.orders.filter((o: any) => o.status === s).length}
 			{#if count > 0}
-				<button class="filter-btn" class:active={statusFilter === s} onclick={() => statusFilter = statusFilter === s ? null : s}>
+				<button
+					class="filter-btn"
+					class:active={statusFilter === s}
+					onclick={() => (statusFilter = statusFilter === s ? null : s)}
+				>
 					{statusLabel(s)} ({count})
 				</button>
 			{/if}
@@ -189,13 +242,21 @@
 	{#if data.allTags.length > 0}
 		<div class="tag-filters">
 			<span class="filter-label">Tag:</span>
-			<button class="filter-btn" class:active={!activeTagFilter} onclick={() => activeTagFilter = null}>All</button>
+			<button
+				class="filter-btn"
+				class:active={!activeTagFilter}
+				onclick={() => (activeTagFilter = null)}
+			>
+				All
+			</button>
 			{#each data.allTags as tag}
 				<button
 					class="filter-btn"
 					class:active={activeTagFilter === tag}
-					onclick={() => activeTagFilter = activeTagFilter === tag ? null : tag}
-				>{tag}</button>
+					onclick={() => (activeTagFilter = activeTagFilter === tag ? null : tag)}
+				>
+					{tag}
+				</button>
 			{/each}
 		</div>
 	{/if}
@@ -237,25 +298,35 @@
 								<br /><span class="hint">{order.createdBy.email}</span>
 							</td>
 							<td>
-								{order.city}, {order.stateProvince}
-								<br /><span class="hint">{order.country}{order.postalCode ? ` ${order.postalCode}` : ''}</span>
+								{order.city}, {order.stateProvince} <br /><span class="hint">
+									{order.country}{order.postalCode ? ` ${order.postalCode}` : ''}
+								</span>
 							</td>
 							<td>
-								{order.items.length} item{order.items.length !== 1 ? 's' : ''}
-								<br /><span class="hint">{order.items.reduce((sum: number, oi: any) => sum + oi.quantity, 0)} total qty</span>
+								{order.items.length} item{order.items.length !== 1 ? 's' : ''} <br /><span
+									class="hint"
+								>
+									{order.items.reduce((sum: number, oi: any) => sum + oi.quantity, 0)} total qty
+								</span>
 							</td>
 							<td>
 								{#if order.estimatedShippingCents}
 									{formatCost(order.estimatedShippingCents)}
 									{#if order.country === 'US' && order.estimatedDutiesCents}
-										<span class="duties-badge">+ {formatCost(order.estimatedDutiesCents)} duties</span>
+										<span class="duties-badge">
+											+ {formatCost(order.estimatedDutiesCents)} duties
+										</span>
 									{/if}
 									<br /><span class="hint">{order.estimatedServiceName || '—'}</span>
 								{:else}
 									<span class="hint">Not estimated</span>
 								{/if}
 							</td>
-							<td><span class="status-badge {statusClass(order.status)}">{statusLabel(order.status)}</span></td>
+							<td>
+								<span class="status-badge {statusClass(order.status)}">
+									{statusLabel(order.status)}
+								</span>
+							</td>
 							<td>
 								<div class="tags-cell">
 									{#each order.tags as tagObj}
@@ -265,7 +336,11 @@
 							</td>
 							<td class="hint">{new Date(order.createdAt).toLocaleDateString()}</td>
 							<td class="actions">
-								<button type="button" class="action-btn" onclick={() => expandedOrder = expandedOrder === order.id ? null : order.id}>
+								<button
+									type="button"
+									class="action-btn"
+									onclick={() => (expandedOrder = expandedOrder === order.id ? null : order.id)}
+								>
 									{expandedOrder === order.id ? 'Hide' : 'Details'}
 								</button>
 								{#if order.status === 'APPROVED' && !labelResults[order.id]}
@@ -275,7 +350,11 @@
 										onclick={() => getLabel(order.id)}
 										disabled={labelLoading[order.id]}
 									>
-										{labelLoading[order.id] ? '⏳...' : order.labelUrl ? '🔄 Reprint' : '📦 Get Label'}
+										{labelLoading[order.id]
+											? '⏳...'
+											: order.labelUrl
+												? '🔄 Reprint'
+												: '📦 Get Label'}
 									</button>
 								{/if}
 								{#if order.status === 'SHIPPED' && !labelResults[order.id]}
@@ -302,16 +381,28 @@
 								<td colspan="10">
 									<div class="label-result">
 										<div class="label-result-info">
-											<span class="label-method">{labelResults[order.id].shippingMethod === 'lettermail' ? '✉️ Lettermail' : labelResults[order.id].shippingMethod === 'chitchats' ? '🚀 Chit Chats' : '📦 Canada Post'}</span>
+											<span class="label-method">
+												{labelResults[order.id].shippingMethod === 'lettermail'
+													? '✉️ Lettermail'
+													: labelResults[order.id].shippingMethod === 'chitchats'
+														? '🚀 Chit Chats'
+														: '📦 Canada Post'}
+											</span>
 											{#if labelResults[order.id].trackingNumber}
-												<span class="label-tracking">Tracking: <code>{labelResults[order.id].trackingNumber}</code></span>
+												<span class="label-tracking">
+													Tracking: <code>{labelResults[order.id].trackingNumber}</code>
+												</span>
 											{/if}
 											{#if order.country === 'US'}
 												<span class="label-zonos">🇺🇸 Zonos DDP (duties billed separately)</span>
 											{/if}
 										</div>
 										<div class="label-actions">
-											<button type="button" class="action-btn print-btn" onclick={() => printAll(labelResults[order.id])}>
+											<button
+												type="button"
+												class="action-btn print-btn"
+												onclick={() => printAll(labelResults[order.id])}
+											>
 												🖨️ Print
 											</button>
 											{#if labelResults[order.id].labelUrl}
@@ -319,14 +410,18 @@
 													class="action-btn download-btn"
 													href={labelResults[order.id].labelUrl}
 													download={`label-${order.fulfillmentId}.pdf`}
-												>📥 Label</a>
+												>
+													📥 Label
+												</a>
 											{/if}
 											{#if labelResults[order.id].packingSlipBase64}
 												<a
 													class="action-btn download-btn"
 													href={`data:text/plain;base64,${labelResults[order.id].packingSlipBase64}`}
 													download={`packing-slip-${order.fulfillmentId}.txt`}
-												>📥 Slip</a>
+												>
+													📥 Slip
+												</a>
 											{/if}
 										</div>
 									</div>
@@ -365,12 +460,23 @@
 												<p>Tracking: <code>{order.trackingNumber}</code></p>
 											{/if}
 											{#if order.estimatedShippingCents}
-												<p>Cost: {formatCost(order.estimatedShippingCents)} ({order.estimatedServiceName})</p>
+												<p>
+													Cost: {formatCost(order.estimatedShippingCents)} ({
+														order.estimatedServiceName
+													})
+												</p>
 											{:else}
 												<p>Shipping: Not estimated</p>
 											{/if}
 											{#if order.estimatedTotalLengthIn}
-												<p>Dimensions: {order.estimatedTotalLengthIn}×{order.estimatedTotalWidthIn}{order.estimatedPackageType !== 'flat' ? `×${order.estimatedTotalHeightIn}` : ''} in ({order.estimatedPackageType})</p>
+												<p>
+													Dimensions: {order.estimatedTotalLengthIn}×{
+														order.estimatedTotalWidthIn
+													}{order.estimatedPackageType !== 'flat'
+														? `×${order.estimatedTotalHeightIn}`
+														: ''}
+													in ({order.estimatedPackageType})
+												</p>
 												<p>Weight: {order.estimatedTotalWeightGrams}g</p>
 											{/if}
 										</div>
@@ -504,11 +610,26 @@
 		font-weight: 600;
 	}
 
-	.status-draft { background: #f0f0f0; color: #8492a6; }
-	.status-estimated { background: #e8f4ff; color: #338eda; }
-	.status-approved { background: #e8fff0; color: #33d6a6; }
-	.status-shipped { background: #f0e8ff; color: #af98ff; }
-	.status-cancelled { background: #ffe8ea; color: #ec3750; }
+	.status-draft {
+		background: #f0f0f0;
+		color: #8492a6;
+	}
+	.status-estimated {
+		background: #e8f4ff;
+		color: #338eda;
+	}
+	.status-approved {
+		background: #e8fff0;
+		color: #33d6a6;
+	}
+	.status-shipped {
+		background: #f0e8ff;
+		color: #af98ff;
+	}
+	.status-cancelled {
+		background: #ffe8ea;
+		color: #ec3750;
+	}
 
 	.actions {
 		white-space: nowrap;
@@ -585,10 +706,22 @@
 		font-weight: 500;
 	}
 
-	.qz-connecting { background: #fff8e1; color: #f59e0b; }
-	.qz-connected { background: #e8fff0; color: #27ae60; }
-	.qz-error { background: #ffe8ea; color: #ec3750; }
-	.qz-error a { color: #ec3750; font-weight: 600; }
+	.qz-connecting {
+		background: #fff8e1;
+		color: #f59e0b;
+	}
+	.qz-connected {
+		background: #e8fff0;
+		color: #27ae60;
+	}
+	.qz-error {
+		background: #ffe8ea;
+		color: #ec3750;
+	}
+	.qz-error a {
+		color: #ec3750;
+		font-weight: 600;
+	}
 
 	.label-btn {
 		background: #e8fff0 !important;

@@ -45,14 +45,17 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		throw redirect(302, '/app');
 	}
 
-	const publishedWeeks = weekContents.reduce((acc, w) => {
-		acc[w.weekNumber] = {
-			title: w.title,
-			prizeImageUrl: w.prizeImageUrl,
-			isPublished: w.isPublished
-		};
-		return acc;
-	}, {} as Record<number, { title: string; prizeImageUrl: string | null; isPublished: boolean }>);
+	const publishedWeeks = weekContents.reduce(
+		(acc, w) => {
+			acc[w.weekNumber] = {
+				title: w.title,
+				prizeImageUrl: w.prizeImageUrl,
+				isPublished: w.isPublished
+			};
+			return acc;
+		},
+		{} as Record<number, { title: string; prizeImageUrl: string | null; isPublished: boolean }>
+	);
 
 	return {
 		pathwayId,

@@ -1,4 +1,3 @@
-require('dotenv').config();
 const Airtable = require('airtable');
 const { WebClient } = require('@slack/web-api');
 

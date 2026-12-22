@@ -18,8 +18,28 @@
 
 	let fieldMapping = $state<Record<string, string>>({});
 
-	const requiredFields = ['firstName', 'lastName', 'email', 'addressLine1', 'city', 'stateProvince', 'postalCode', 'country'] as const;
-	const allFields = ['firstName', 'lastName', 'email', 'phone', 'addressLine1', 'addressLine2', 'city', 'stateProvince', 'postalCode', 'country'] as const;
+	const requiredFields = [
+		'firstName',
+		'lastName',
+		'email',
+		'addressLine1',
+		'city',
+		'stateProvince',
+		'postalCode',
+		'country'
+	] as const;
+	const allFields = [
+		'firstName',
+		'lastName',
+		'email',
+		'phone',
+		'addressLine1',
+		'addressLine2',
+		'city',
+		'stateProvince',
+		'postalCode',
+		'country'
+	] as const;
 
 	const fieldLabels: Record<string, string> = {
 		firstName: 'First Name',
@@ -35,7 +55,7 @@
 	};
 
 	const activeBatch = $derived(
-		activeBatchId ? data.batches.find((b: any) => b.id === activeBatchId) ?? null : null
+		activeBatchId ? (data.batches.find((b: any) => b.id === activeBatchId) ?? null) : null
 	);
 
 	const csvHeaders = $derived(() => {
@@ -121,11 +141,44 @@
 		firstName: ['first name', 'first_name', 'firstname'],
 		lastName: ['last name', 'last_name', 'lastname'],
 		email: ['email', 'e-mail', 'email address'],
-		addressLine1: ['line 1', 'line1', 'address line 1', 'address_line_1', 'address1', 'street', 'street address'],
-		addressLine2: ['line 2', 'line2', 'address line 2', 'address_line_2', 'address2', 'apt', 'suite', 'unit'],
+		addressLine1: [
+			'line 1',
+			'line1',
+			'address line 1',
+			'address_line_1',
+			'address1',
+			'street',
+			'street address'
+		],
+		addressLine2: [
+			'line 2',
+			'line2',
+			'address line 2',
+			'address_line_2',
+			'address2',
+			'apt',
+			'suite',
+			'unit'
+		],
 		city: ['city', 'town'],
-		stateProvince: ['state/province', 'state', 'province', 'state_province', 'state / province', 'region'],
-		postalCode: ['postal_code', 'postal code', 'postalcode', 'zip', 'zip code', 'zipcode', 'zip_code', 'postcode'],
+		stateProvince: [
+			'state/province',
+			'state',
+			'province',
+			'state_province',
+			'state / province',
+			'region'
+		],
+		postalCode: [
+			'postal_code',
+			'postal code',
+			'postalcode',
+			'zip',
+			'zip code',
+			'zipcode',
+			'zip_code',
+			'postcode'
+		],
 		country: ['country', 'country code'],
 		phone: ['phone number', 'phone', 'phone_number', 'telephone', 'tel', 'mobile']
 	};
@@ -251,7 +304,11 @@
 								<td class="item-name">{batch.title || '—'}</td>
 								<td>{batch.template.name}</td>
 								<td>{batch.addressCount}</td>
-								<td><span class="status-badge {statusClass(batch.status)}">{statusLabel(batch.status)}</span></td>
+								<td>
+									<span class="status-badge {statusClass(batch.status)}">
+										{statusLabel(batch.status)}
+									</span>
+								</td>
 								<td>
 									<div class="tags-cell">
 										{#each batch.tags as tagObj}
@@ -262,9 +319,17 @@
 								<td class="hint">{new Date(batch.createdAt).toLocaleDateString()}</td>
 								<td class="actions">
 									{#if batch.status === 'AWAITING_MAPPING'}
-										<button type="button" class="action-btn" onclick={() => openMap(batch.id)}>Map Fields</button>
+										<button type="button" class="action-btn" onclick={() => openMap(batch.id)}>
+											Map Fields
+										</button>
 									{:else if batch.status === 'MAPPED'}
-										<button type="button" class="action-btn action-process" onclick={() => openProcess(batch.id)}>Process</button>
+										<button
+											type="button"
+											class="action-btn action-process"
+											onclick={() => openProcess(batch.id)}
+										>
+											Process
+										</button>
 									{:else}
 										<span class="hint">Completed</span>
 									{/if}
@@ -284,14 +349,18 @@
 	</div>
 	<section class="card">
 		<h3 class="section-heading">Create Batch</h3>
-		<form method="POST" action="?/createBatch" use:enhance={() => {
-			return async ({ result, update }) => {
-				await update();
-				if (result.type === 'success' && result.data?.batchId) {
-					openMap(result.data.batchId as string);
-				}
-			};
-		}}>
+		<form
+			method="POST"
+			action="?/createBatch"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					await update();
+					if (result.type === 'success' && result.data?.batchId) {
+						openMap(result.data.batchId as string);
+					}
+				};
+			}}
+		>
 			<label class="field">
 				<span class="label">Title</span>
 				<input type="text" name="title" bind:value={title} placeholder="Optional batch title" />
@@ -302,7 +371,9 @@
 				<select name="templateId" bind:value={templateId} required>
 					<option value="">Select a template…</option>
 					{#each data.templates as tpl}
-						<option value={tpl.id}>{tpl.name} ({tpl.items.length} item{tpl.items.length !== 1 ? 's' : ''})</option>
+						<option value={tpl.id}>
+							{tpl.name} ({tpl.items.length} item{tpl.items.length !== 1 ? 's' : ''})
+						</option>
 					{/each}
 				</select>
 			</label>
@@ -328,7 +399,11 @@
 							<ul class="tag-suggestions">
 								{#each tagSuggestions() as suggestion}
 									<li>
-										<button type="button" class="tag-suggestion-btn" onclick={() => addTag(suggestion)}>
+										<button
+											type="button"
+											class="tag-suggestion-btn"
+											onclick={() => addTag(suggestion)}
+										>
 											{suggestion}
 										</button>
 									</li>
@@ -342,8 +417,15 @@
 
 			<div class="field">
 				<span class="label">CSV File</span>
-				<a href="https://docs.google.com/spreadsheets/d/1XlGk_gY00d6BHmgN--zpZL8svwjqSWozNWCf9BPyReo/copy" target="_blank" rel="noopener" class="template-download">↓ Copy CSV template from Google Sheets</a>
-			<span class="hint">Only accessible with Resolution emails</span>
+				<a
+					href="https://docs.google.com/spreadsheets/d/1XlGk_gY00d6BHmgN--zpZL8svwjqSWozNWCf9BPyReo/copy"
+					target="_blank"
+					rel="noopener"
+					class="template-download"
+				>
+					↓ Copy CSV template from Google Sheets
+				</a>
+				<span class="hint">Only accessible with Resolution emails</span>
 				<input type="file" accept=".csv,text/csv" onchange={handleFileChange} required />
 				{#if csvFileName}
 					<p class="hint" style="margin-top: 0.375rem;">Loaded: {csvFileName}</p>
@@ -352,7 +434,9 @@
 			</div>
 
 			<div class="form-actions">
-				<button type="submit" class="submit-btn" disabled={!templateId || !csvText}>Create Batch</button>
+				<button type="submit" class="submit-btn" disabled={!templateId || !csvText}>
+					Create Batch
+				</button>
 			</div>
 		</form>
 	</section>
@@ -365,16 +449,21 @@
 	<section class="card">
 		<h3 class="section-heading">Map CSV Fields</h3>
 		<p class="hint" style="margin-bottom: 1rem;">
-			Map each address field to a column from your CSV. CSV has {csvHeaders().length} column{csvHeaders().length !== 1 ? 's' : ''}.
+			Map each address field to a column from your CSV. CSV has
+			{csvHeaders().length} column{csvHeaders().length !== 1 ? 's' : ''}.
 		</p>
-		<form method="POST" action="?/mapFields" use:enhance={() => {
-			return async ({ result, update }) => {
-				await update();
-				if (result.type === 'success' && activeBatchId) {
-					openProcess(activeBatchId);
-				}
-			};
-		}}>
+		<form
+			method="POST"
+			action="?/mapFields"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					await update();
+					if (result.type === 'success' && activeBatchId) {
+						openProcess(activeBatchId);
+					}
+				};
+			}}
+		>
 			<input type="hidden" name="batchId" value={activeBatch.id} />
 			<input type="hidden" name="fieldMapping" value={JSON.stringify(fieldMapping)} />
 
@@ -390,7 +479,9 @@
 						<select
 							class="mapping-select"
 							value={fieldMapping[field] || ''}
-							onchange={(e) => { fieldMapping[field] = (e.target as HTMLSelectElement).value; }}
+							onchange={(e) => {
+								fieldMapping[field] = (e.target as HTMLSelectElement).value;
+							}}
 						>
 							<option value="">— Not mapped —</option>
 							{#each csvHeaders() as header}
@@ -418,7 +509,9 @@
 		<div class="summary-section">
 			<h4 class="summary-label">Batch</h4>
 			<p>{activeBatch.title || 'Untitled batch'}</p>
-			<p class="hint">{activeBatch.addressCount} address{activeBatch.addressCount !== 1 ? 'es' : ''}</p>
+			<p class="hint">
+				{activeBatch.addressCount} address{activeBatch.addressCount !== 1 ? 'es' : ''}
+			</p>
 		</div>
 
 		<div class="summary-section">
@@ -447,7 +540,14 @@
 		{:else if calcError}
 			<div class="summary-section">
 				<div class="alert alert-error">{calcError}</div>
-				<button type="button" class="action-btn" onclick={() => calculateBatch(activeBatch!.id)} style="margin-top: 0.5rem;">Retry</button>
+				<button
+					type="button"
+					class="action-btn"
+					onclick={() => calculateBatch(activeBatch!.id)}
+					style="margin-top: 0.5rem;"
+				>
+					Retry
+				</button>
 			</div>
 		{:else if calculation}
 			{#if calculation.inventoryIssues.length > 0}
@@ -455,7 +555,8 @@
 					<h4 class="summary-label">⚠️ Inventory Issues</h4>
 					{#each calculation.inventoryIssues as issue}
 						<div class="alert alert-warning">
-							<strong>{issue.itemName}</strong> ({issue.sku}): need {issue.needed}, only {issue.available} in stock
+							<strong>{issue.itemName}</strong> ({issue.sku}): need {issue.needed}, only
+							{issue.available} in stock
 						</div>
 					{/each}
 				</div>
@@ -463,7 +564,10 @@
 
 			<div class="summary-section">
 				<h4 class="summary-label">Cost Summary</h4>
-				<p class="hint" style="margin-bottom: 0.75rem;">⚠️ Shipping costs are estimates and may be adjusted. Final costs will be determined at time of shipment.</p>
+				<p class="hint" style="margin-bottom: 0.75rem;">
+					⚠️ Shipping costs are estimates and may be adjusted. Final costs will be determined at
+					time of shipment.
+				</p>
 				<div class="cost-grid">
 					<div class="cost-row">
 						<span>Orders</span>
@@ -480,7 +584,9 @@
 					{#if calculation.shippingFailures > 0}
 						<div class="cost-row cost-warning">
 							<span>Shipping estimate failed</span>
-							<span>{calculation.shippingFailures} order{calculation.shippingFailures !== 1 ? 's' : ''}</span>
+							<span>
+								{calculation.shippingFailures} order{calculation.shippingFailures !== 1 ? 's' : ''}
+							</span>
 						</div>
 					{/if}
 					<div class="cost-row cost-total">
@@ -491,7 +597,9 @@
 			</div>
 
 			<details class="summary-section">
-				<summary class="summary-label" style="cursor: pointer;">Per-Order Breakdown ({calculation.orders.length})</summary>
+				<summary class="summary-label" style="cursor: pointer;">
+					Per-Order Breakdown ({calculation.orders.length})
+				</summary>
 				<div class="items-table-wrapper" style="margin-top: 0.75rem;">
 					<table class="items-table">
 						<thead>
@@ -510,7 +618,9 @@
 									<td>{order.recipient}</td>
 									<td>{order.country}</td>
 									<td>${order.itemsCostUsd.toFixed(2)}</td>
-									<td>{order.shippingCostUsd != null ? `$${order.shippingCostUsd.toFixed(2)}` : '—'}</td>
+									<td>
+										{order.shippingCostUsd != null ? `$${order.shippingCostUsd.toFixed(2)}` : '—'}
+									</td>
 									<td class="hint">{order.shippingMethod || '—'}</td>
 									<td>{order.totalUsd != null ? `$${order.totalUsd.toFixed(2)}` : '—'}</td>
 								</tr>
@@ -521,17 +631,25 @@
 			</details>
 		{/if}
 
-		<form method="POST" action="?/processBatch" use:enhance={() => {
-			processingBatch = true;
-			return async ({ update }) => {
-				processingBatch = false;
-				await update();
-				backToIndex();
-			};
-		}}>
+		<form
+			method="POST"
+			action="?/processBatch"
+			use:enhance={() => {
+				processingBatch = true;
+				return async ({ update }) => {
+					processingBatch = false;
+					await update();
+					backToIndex();
+				};
+			}}
+		>
 			<input type="hidden" name="batchId" value={activeBatch.id} />
 			<div class="form-actions">
-				<button type="submit" class="submit-btn submit-process" disabled={calcLoading || !!calcError || processingBatch}>
+				<button
+					type="submit"
+					class="submit-btn submit-process"
+					disabled={calcLoading || !!calcError || processingBatch}
+				>
 					{processingBatch ? 'Processing...' : 'Process Batch'}
 				</button>
 			</div>
@@ -599,9 +717,18 @@
 		font-weight: 600;
 	}
 
-	.status-awaiting { background: #fff8e1; color: #f5a623; }
-	.status-mapped { background: #e8f4ff; color: #338eda; }
-	.status-processed { background: #e8fff0; color: #33d6a6; }
+	.status-awaiting {
+		background: #fff8e1;
+		color: #f5a623;
+	}
+	.status-mapped {
+		background: #e8f4ff;
+		color: #338eda;
+	}
+	.status-processed {
+		background: #e8fff0;
+		color: #33d6a6;
+	}
 
 	.actions {
 		white-space: nowrap;

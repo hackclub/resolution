@@ -33,7 +33,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		db
 			.select()
 			.from(pathwayWeekContent)
-			.where(and(eq(pathwayWeekContent.pathway, pathwayId), eq(pathwayWeekContent.weekNumber, weekNumber)))
+			.where(
+				and(
+					eq(pathwayWeekContent.pathway, pathwayId),
+					eq(pathwayWeekContent.weekNumber, weekNumber)
+				)
+			)
 			.limit(1)
 	]);
 

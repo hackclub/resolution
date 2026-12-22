@@ -30,11 +30,15 @@ describe('computeStartingWeek', () => {
 	});
 
 	it('returns totalWeeks at the end of the season', () => {
-		expect(computeStartingWeek(seasonStart, totalWeeks, new Date('2025-03-17T00:00:00Z'))).toBe(totalWeeks);
+		expect(computeStartingWeek(seasonStart, totalWeeks, new Date('2025-03-17T00:00:00Z'))).toBe(
+			totalWeeks
+		);
 	});
 
 	it('clamps to totalWeeks when refDate is far past season end', () => {
-		expect(computeStartingWeek(seasonStart, totalWeeks, new Date('2026-01-01T00:00:00Z'))).toBe(totalWeeks);
+		expect(computeStartingWeek(seasonStart, totalWeeks, new Date('2026-01-01T00:00:00Z'))).toBe(
+			totalWeeks
+		);
 	});
 
 	it('clamps to 1 when refDate is before season start', () => {
@@ -84,12 +88,23 @@ beforeEach(() => {
 });
 
 describe('EnrollmentService.enrollParticipant', () => {
-	const fakeSeason = { id: 'season-1', slug: 'summer-2025', startsAt: new Date('2025-01-06'), totalWeeks: 10 };
+	const fakeSeason = {
+		id: 'season-1',
+		slug: 'summer-2025',
+		startsAt: new Date('2025-01-06'),
+		totalWeeks: 10
+	};
 
 	it('creates new enrollment when none exists', async () => {
 		mockFindFirstSeason.mockResolvedValue(fakeSeason);
 		mockFindFirstEnrollment.mockResolvedValue(null);
-		const created = { id: 'e1', userId: 'u1', seasonId: 'season-1', role: 'PARTICIPANT', status: 'ACTIVE' };
+		const created = {
+			id: 'e1',
+			userId: 'u1',
+			seasonId: 'season-1',
+			role: 'PARTICIPANT',
+			status: 'ACTIVE'
+		};
 		mockInsert.mockResolvedValue([created]);
 
 		const result = await EnrollmentService.enrollParticipant('u1', 'summer-2025');
@@ -109,7 +124,9 @@ describe('EnrollmentService.enrollParticipant', () => {
 
 	it('throws when season not found', async () => {
 		mockFindFirstSeason.mockResolvedValue(undefined);
-		await expect(EnrollmentService.enrollParticipant('u1', 'nonexistent')).rejects.toThrow('Season not found');
+		await expect(EnrollmentService.enrollParticipant('u1', 'nonexistent')).rejects.toThrow(
+			'Season not found'
+		);
 	});
 });
 

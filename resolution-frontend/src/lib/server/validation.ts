@@ -9,8 +9,6 @@ export const submitResolutionSchema = z.object({
 		.transform((val) => val.trim().toLowerCase())
 });
 
-export type SubmitResolutionInput = z.infer<typeof submitResolutionSchema>;
-
 export const registerSchema = z.object({
 	email: z
 		.string()
@@ -31,13 +29,8 @@ export const loginSchema = z.object({
 		.max(254, 'Email is too long')
 		.email('Invalid email format')
 		.transform((val) => val.trim().toLowerCase()),
-	password: z
-		.string()
-		.min(1, 'Password is required')
+	password: z.string().min(1, 'Password is required')
 });
-
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
 
 // Re-export from validation module for convenience
 export * from './validation/index';

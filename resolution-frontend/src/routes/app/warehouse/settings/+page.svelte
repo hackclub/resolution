@@ -18,10 +18,13 @@
 	}
 
 	function saveSettings() {
-		localStorage.setItem('warehouse-qz-settings', JSON.stringify({
-			printer: selectedPrinter,
-			dpi
-		}));
+		localStorage.setItem(
+			'warehouse-qz-settings',
+			JSON.stringify({
+				printer: selectedPrinter,
+				dpi
+			})
+		);
 	}
 
 	async function initQZ() {
@@ -29,9 +32,9 @@
 		const maxWait = 10000;
 		const start = Date.now();
 		while (!(window as any).qz && Date.now() - start < maxWait) {
-			await new Promise(r => setTimeout(r, 100));
+			await new Promise((r) => setTimeout(r, 100));
 		}
-		
+
 		qz = (window as any).qz;
 		if (!qz) {
 			status = 'error';
@@ -43,12 +46,18 @@
 			if (certRes.ok) {
 				const certText = await certRes.text();
 				if (certText && !certText.includes('not configured')) {
-					qz.security.setCertificatePromise(function(resolve: any) { resolve(certText); });
+					qz.security.setCertificatePromise(function (resolve: any) {
+						resolve(certText);
+					});
 					qz.security.setSignatureAlgorithm('SHA512');
-					qz.security.setSignaturePromise(function(toSign: string) {
-						return function(resolve: any, reject: any) {
-							fetch('/api/qz/sign', { method: 'POST', cache: 'no-store', body: toSign, headers: { 'Content-Type': 'text/plain' } })
-								.then((r: Response) => r.ok ? resolve(r.text()) : reject(r.text()));
+					qz.security.setSignaturePromise(function (toSign: string) {
+						return function (resolve: any, reject: any) {
+							fetch('/api/qz/sign', {
+								method: 'POST',
+								cache: 'no-store',
+								body: toSign,
+								headers: { 'Content-Type': 'text/plain' }
+							}).then((r: Response) => (r.ok ? resolve(r.text()) : reject(r.text())));
 						};
 					});
 				}
@@ -89,11 +98,13 @@
 			});
 			// Print a simple test by creating a tiny PDF-like content
 			// Use pixel type with HTML for a quick test
-			const data = [{
-				type: 'html',
-				format: 'plain',
-				data: `<div style="font-family:monospace;padding:20px;"><h2>Warehouse Test Print</h2><p>Printer: ${selectedPrinter}</p><p>DPI: ${dpi}</p><p>Time: ${new Date().toLocaleString()}</p><p>✓ QZ Tray is working!</p></div>`
-			}];
+			const data = [
+				{
+					type: 'html',
+					format: 'plain',
+					data: `<div style="font-family:monospace;padding:20px;"><h2>Warehouse Test Print</h2><p>Printer: ${selectedPrinter}</p><p>DPI: ${dpi}</p><p>Time: ${new Date().toLocaleString()}</p><p>✓ QZ Tray is working!</p></div>`
+				}
+			];
 			await qz.print(config, data);
 			testPrintStatus = '✓ Test print sent!';
 		} catch (e: any) {
@@ -130,7 +141,9 @@
 	{:else}
 		<div class="status-banner status-error">
 			<span>✗ Could not connect to QZ Tray</span>
-			<a href="https://qz.io/download" target="_blank" rel="noopener" class="download-link">Download QZ Tray</a>
+			<a href="https://qz.io/download" target="_blank" rel="noopener" class="download-link">
+				Download QZ Tray
+			</a>
 		</div>
 	{/if}
 </section>
@@ -141,13 +154,22 @@
 		<label class="field">
 			<span class="label">Select Printer</span>
 			<div class="select-row">
-				<select bind:value={selectedPrinter} disabled={status !== 'connected'} onchange={saveSettings}>
+				<select
+					bind:value={selectedPrinter}
+					disabled={status !== 'connected'}
+					onchange={saveSettings}
+				>
 					<option value="">Pick a printer...</option>
 					{#each printers as p}
 						<option value={p}>{p}</option>
 					{/each}
 				</select>
-				<button type="button" class="action-btn" onclick={refreshPrinters} disabled={status !== 'connected'}>
+				<button
+					type="button"
+					class="action-btn"
+					onclick={refreshPrinters}
+					disabled={status !== 'connected'}
+				>
 					↻ Refresh
 				</button>
 			</div>
@@ -206,9 +228,18 @@
 		font-weight: 500;
 	}
 
-	.status-connecting { background: #fff8e1; color: #f59e0b; }
-	.status-connected { background: #e8fff0; color: #27ae60; }
-	.status-error { background: #ffe8ea; color: #ec3750; }
+	.status-connecting {
+		background: #fff8e1;
+		color: #f59e0b;
+	}
+	.status-connected {
+		background: #e8fff0;
+		color: #27ae60;
+	}
+	.status-error {
+		background: #ffe8ea;
+		color: #ec3750;
+	}
 
 	.download-link {
 		color: #ec3750;

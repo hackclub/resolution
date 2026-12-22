@@ -7,10 +7,7 @@ export * from './schemas';
  * Validate data against a Zod schema.
  * Throws a 400 error with validation messages if invalid.
  */
-export function validate<T extends z.ZodSchema>(
-	schema: T,
-	data: unknown
-): z.infer<T> {
+function validate<T extends z.ZodSchema>(schema: T, data: unknown): z.infer<T> {
 	const result = schema.safeParse(data);
 
 	if (!result.success) {
@@ -19,32 +16,6 @@ export function validate<T extends z.ZodSchema>(
 	}
 
 	return result.data;
-}
-
-/**
- * Parse FormData into an object and validate against a Zod schema.
- */
-export async function validateFormData<T extends z.ZodSchema>(
-	schema: T,
-	request: Request
-): Promise<z.infer<T>> {
-	const formData = await request.formData();
-	const data: Record<string, unknown> = {};
-
-	for (const [key, value] of formData.entries()) {
-		if (typeof value === 'string') {
-			const num = Number(value);
-			if (!isNaN(num) && value.trim() !== '') {
-				data[key] = num;
-			} else {
-				data[key] = value;
-			}
-		} else {
-			data[key] = value;
-		}
-	}
-
-	return validate(schema, data);
 }
 
 /**

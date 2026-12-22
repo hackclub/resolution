@@ -23,10 +23,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 
 	const [items, categories] = await Promise.all([
-		db
-			.select()
-			.from(warehouseItem)
-			.orderBy(desc(warehouseItem.createdAt)),
+		db.select().from(warehouseItem).orderBy(desc(warehouseItem.createdAt)),
 		db
 			.select()
 			.from(warehouseCategory)

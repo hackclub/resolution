@@ -1,5 +1,4 @@
-import { env } from '$env/dynamic/private';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import Airtable from 'airtable';
 import { z } from 'zod';
 import type { PageServerLoad } from './$types';
@@ -10,9 +9,9 @@ import { safeUrl } from '$lib/server/validation';
 const emailSchema = z.string().email().max(254);
 
 function sanitizeUrl(v: unknown): string | null {
-    if (typeof v !== 'string') return null;
-    const result = safeUrl.safeParse(v);
-    return result.success ? result.data : null;
+	if (typeof v !== 'string') return null;
+	const result = safeUrl.safeParse(v);
+	return result.success ? result.data : null;
 }
 
 const SAMPLE_SUBMISSIONS = [
@@ -99,72 +98,81 @@ const SAMPLE_SUBMISSIONS = [
 ];
 
 export const load: PageServerLoad = async (event) => {
-    const { user } = requireAuth(event);
+	const { user } = requireAuth(event);
 
-    if (dev) {
-        return { submissions: SAMPLE_SUBMISSIONS };
-    }
+	if (dev) {
+		return { submissions: SAMPLE_SUBMISSIONS };
+	}
 
-    if (!env.AIRTABLE_API_TOKEN || !env.AIRTABLE_BASE_ID || !env.AIRTABLE_YSWS_TABLE_ID) throw error(500, 'Server configuration error');
+	if (
+		!process.env.AIRTABLE_API_TOKEN ||
+		!process.env.AIRTABLE_BASE_ID ||
+		!process.env.AIRTABLE_YSWS_TABLE_ID
+	)
+		throw error(500, 'Server configuration error');
 
-    const parsedEmail = emailSchema.safeParse(user.email);
-    if (!parsedEmail.success) throw error(400, 'Invalid user email');
+	const parsedEmail = emailSchema.safeParse(user.email);
+	if (!parsedEmail.success) throw error(400, 'Invalid user email');
 
-    try {
-        const escaped = parsedEmail.data.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-        const filterByFormula = `LOWER({Email}) = "${escaped.toLowerCase()}"`;
+	try {
+		const escaped = parsedEmail.data.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+		const filterByFormula = `LOWER({Email}) = "${escaped.toLowerCase()}"`;
 
-        const base = new Airtable({ apiKey: env.AIRTABLE_API_TOKEN }).base(env.AIRTABLE_BASE_ID);
+		const base = new Airtable({ apiKey: process.env.AIRTABLE_API_TOKEN }).base(
+			process.env.AIRTABLE_BASE_ID
+		);
 
-        const records = await base(env.AIRTABLE_YSWS_TABLE_ID)
-            .select({
-                filterByFormula,
-                fields: [
-                    'Code URL',
-                    'Playable URL',
-                    'Description',
-                    'First Name',
-                    'Last Name',
-                    'Email',
-                    'GitHub Username',
-                    'Hackatime Project',
-                    'Pathway',
-                    'Week',
-                    'Screenshot',
-                    'Optional - Override Hours Spent',
-                    'Rejected',
-                    'Reject Reason',
-                    'Fixed?',
-                    'Automation - Status'
-                ]
-            })
-            .all();
-        const submissions = records.map((record) => {
-            return {
-                id: record.id,
-                codeUrl: sanitizeUrl(record.get('Code URL')),
-                playableUrl: sanitizeUrl(record.get('Playable URL')),
-                description: record.get('Description') as string,
-                firstName: record.get('First Name') as string,
-                lastName: record.get('Last Name') as string,
-                email: record.get('Email') as string,
-                githubUsername: record.get('GitHub Username') as string,
-                hackatimeProject: record.get('Hackatime Project') as string,
-                pathway: record.get('Pathway') as string,
-                week: record.get('Week') as number,
-                screenshotUrl: sanitizeUrl((record.get('Screenshot') as Array<{ url: string }> | undefined)?.[0]?.url),
-                hoursSpent: (record.get('Optional - Override Hours Spent') as number | undefined) ?? null,
-                submittedAt: record._rawJson.createdTime as string,
-                isSubmittedYSWS: record.get('Automation - Status') === '2–Submitted',
-                isRejected: Boolean(record.get('Rejected')),
-                rejectionReason: (record.get('Reject Reason') as string | undefined) ?? null,
-                fixed: Boolean(record.get('Fixed?'))
-            };
-        });
+		const records = await base(process.env.AIRTABLE_YSWS_TABLE_ID)
+			.select({
+				filterByFormula,
+				fields: [
+					'Code URL',
+					'Playable URL',
+					'Description',
+					'First Name',
+					'Last Name',
+					'Email',
+					'GitHub Username',
+					'Hackatime Project',
+					'Pathway',
+					'Week',
+					'Screenshot',
+					'Optional - Override Hours Spent',
+					'Rejected',
+					'Reject Reason',
+					'Fixed?',
+					'Automation - Status'
+				]
+			})
+			.all();
+		const submissions = records.map((record) => {
+			return {
+				id: record.id,
+				codeUrl: sanitizeUrl(record.get('Code URL')),
+				playableUrl: sanitizeUrl(record.get('Playable URL')),
+				description: record.get('Description') as string,
+				firstName: record.get('First Name') as string,
+				lastName: record.get('Last Name') as string,
+				email: record.get('Email') as string,
+				githubUsername: record.get('GitHub Username') as string,
+				hackatimeProject: record.get('Hackatime Project') as string,
+				pathway: record.get('Pathway') as string,
+				week: record.get('Week') as number,
+				screenshotUrl: sanitizeUrl(
+					(record.get('Screenshot') as Array<{ url: string }> | undefined)?.[0]?.url
+				),
+				hoursSpent: (record.get('Optional - Override Hours Spent') as number | undefined) ?? null,
+				submittedAt: record._rawJson.createdTime as string,
+				isSubmittedYSWS: record.get('Automation - Status') === '2–Submitted',
+				isRejected: Boolean(record.get('Rejected')),
+				rejectionReason: (record.get('Reject Reason') as string | undefined) ?? null,
+				fixed: Boolean(record.get('Fixed?'))
+			};
+		});
 
-        return { submissions };
-    } catch (err) {
-        console.error('Fetch submissions error:', err);
-        throw error(500, 'Failed to fetch submissions');
-    }
+		return { submissions };
+	} catch (err) {
+		console.error('Fetch submissions error:', err);
+		throw error(500, 'Failed to fetch submissions');
+	}
 };

@@ -99,7 +99,10 @@
 				{@const title = getWeekTitle(week)}
 				{@const prizeImageUrl = getPrizeImageUrl(week)}
 				{#if published}
-					<a href="/app/pathway/{data.pathwayId.toLowerCase()}/week/{week}" class="week-card available">
+					<a
+						href="/app/pathway/{data.pathwayId.toLowerCase()}/week/{week}"
+						class="week-card available"
+					>
 						{#if prizeImageUrl && loadedImages.has(prizeImageUrl)}
 							<img src={prizeImageUrl} alt="" aria-hidden="true" class="prize-image" />
 						{/if}
@@ -201,7 +204,9 @@
 		text-decoration: none;
 		border-color: #33d6a6;
 		cursor: pointer;
-		transition: transform 0.15s, border-color 0.15s;
+		transition:
+			transform 0.15s,
+			border-color 0.15s;
 	}
 
 	.week-card.available:hover {
@@ -218,10 +223,11 @@
 		object-fit: cover;
 		pointer-events: none;
 		transform: translate(22%, -40%) scale(1);
-		transition: transform 0.15s ease, opacity 0.15s ease;
+		transition:
+			transform 0.15s ease,
+			opacity 0.15s ease;
 		z-index: 2;
 	}
-
 
 	.prize-image.locked {
 		opacity: 0.5;

@@ -1,4 +1,3 @@
-import { env } from '$env/dynamic/private';
 import Airtable from 'airtable';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -10,7 +9,11 @@ import { eq, and } from 'drizzle-orm';
 export const POST: RequestHandler = async (event) => {
 	const { user } = requireAuth(event);
 
-	if (!env.AIRTABLE_API_TOKEN || !env.AIRTABLE_BASE_ID || !env.AIRTABLE_YSWS_TABLE_ID) {
+	if (
+		!process.env.AIRTABLE_API_TOKEN ||
+		!process.env.AIRTABLE_BASE_ID ||
+		!process.env.AIRTABLE_YSWS_TABLE_ID
+	) {
 		console.error('Missing Airtable YSWS configuration');
 		return json({ error: 'Server configuration error' }, { status: 500 });
 	}
@@ -35,9 +38,11 @@ export const POST: RequestHandler = async (event) => {
 			return json({ error: 'justification is required' }, { status: 400 });
 		}
 
-		const base = new Airtable({ apiKey: env.AIRTABLE_API_TOKEN }).base(env.AIRTABLE_BASE_ID);
+		const base = new Airtable({ apiKey: process.env.AIRTABLE_API_TOKEN }).base(
+			process.env.AIRTABLE_BASE_ID
+		);
 
-		const record = await base(env.AIRTABLE_YSWS_TABLE_ID).find(recordId);
+		const record = await base(process.env.AIRTABLE_YSWS_TABLE_ID).find(recordId);
 		const pathway = record.get('Pathway') as string;
 		const submitterEmail = record.get('Email') as string;
 		const weekNumber = record.get('Week') as number;
@@ -50,7 +55,7 @@ export const POST: RequestHandler = async (event) => {
 
 			const assignedPathways = assignments.map((a) => a.pathway);
 
-			if (!assignedPathways.includes(pathway as typeof assignedPathways[number])) {
+			if (!assignedPathways.includes(pathway as (typeof assignedPathways)[number])) {
 				return json({ error: 'You do not have reviewer access to this pathway' }, { status: 403 });
 			}
 		}
@@ -58,7 +63,7 @@ export const POST: RequestHandler = async (event) => {
 		const reviewerName = user.firstName || 'Unknown';
 		const justificationWithAttribution = `${justification.trim()} | Reviewed by ${reviewerName} - for any concerns please email jenin@hackclub.com`;
 
-		await base(env.AIRTABLE_YSWS_TABLE_ID).update(recordId, {
+		await base(process.env.AIRTABLE_YSWS_TABLE_ID).update(recordId, {
 			'Optional - Override Hours Spent': hours,
 			'Optional - Override Hours Spent Justification': justificationWithAttribution,
 			'Automation - Submit to Unified YSWS': true
@@ -75,12 +80,7 @@ export const POST: RequestHandler = async (event) => {
 				await db
 					.update(weeklyShip)
 					.set({ status: 'SHIPPED', shippedAt: new Date(), updatedAt: new Date() })
-					.where(
-						and(
-							eq(weeklyShip.userId, submitter.id),
-							eq(weeklyShip.weekNumber, weekNumber)
-						)
-					);
+					.where(and(eq(weeklyShip.userId, submitter.id), eq(weeklyShip.weekNumber, weekNumber)));
 			}
 		}
 

@@ -1,4 +1,3 @@
-import { env } from '$env/dynamic/private';
 import Airtable, { type FieldSet } from 'airtable';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -16,7 +15,11 @@ const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp
 export const POST: RequestHandler = async (event) => {
 	const { user } = requireAuth(event);
 
-	if (!env.AIRTABLE_API_TOKEN || !env.AIRTABLE_BASE_ID || !env.AIRTABLE_YSWS_TABLE_ID) {
+	if (
+		!process.env.AIRTABLE_API_TOKEN ||
+		!process.env.AIRTABLE_BASE_ID ||
+		!process.env.AIRTABLE_YSWS_TABLE_ID
+	) {
 		console.error('Missing Airtable YSWS configuration');
 		return json({ error: 'Server configuration error' }, { status: 500 });
 	}
@@ -52,7 +55,9 @@ export const POST: RequestHandler = async (event) => {
 		const [enrollment] = await db
 			.select()
 			.from(userPathway)
-			.where(and(eq(userPathway.userId, user.id), eq(userPathway.pathway, parsed.pathway as PathwayId)))
+			.where(
+				and(eq(userPathway.userId, user.id), eq(userPathway.pathway, parsed.pathway as PathwayId))
+			)
 			.limit(1);
 
 		if (!enrollment) {
@@ -65,10 +70,12 @@ export const POST: RequestHandler = async (event) => {
 				isSubmissionsOpen: pathwayWeekContent.isSubmissionsOpen
 			})
 			.from(pathwayWeekContent)
-			.where(and(
-				eq(pathwayWeekContent.pathway, parsed.pathway as PathwayId),
-				eq(pathwayWeekContent.weekNumber, parsed.week)
-			))
+			.where(
+				and(
+					eq(pathwayWeekContent.pathway, parsed.pathway as PathwayId),
+					eq(pathwayWeekContent.weekNumber, parsed.week)
+				)
+			)
 			.limit(1);
 
 		if (!weekContent?.isPublished) {
@@ -79,7 +86,9 @@ export const POST: RequestHandler = async (event) => {
 			return json({ error: 'Submissions have been closed for this week' }, { status: 403 });
 		}
 
-		const base = new Airtable({ apiKey: env.AIRTABLE_API_TOKEN }).base(env.AIRTABLE_BASE_ID);
+		const base = new Airtable({ apiKey: process.env.AIRTABLE_API_TOKEN }).base(
+			process.env.AIRTABLE_BASE_ID
+		);
 
 		// Step 1: Create the record without the screenshot
 		const airtableFields: FieldSet = {
@@ -90,23 +99,23 @@ export const POST: RequestHandler = async (event) => {
 			'How can we improve?': parsed.improvements,
 			'First Name': parsed.firstName,
 			'Last Name': parsed.lastName,
-			'Email': parsed.email,
-			'Description': parsed.description,
+			Email: parsed.email,
+			Description: parsed.description,
 			'GitHub Username': parsed.githubUsername,
 			'Address (Line 1)': parsed.addressLine1,
 			'Address (Line 2)': parsed.addressLine2 || '',
-			'City': parsed.city,
+			City: parsed.city,
 			'State / Province': parsed.stateProvince,
-			'Country': parsed.country,
+			Country: parsed.country,
 			'ZIP / Postal Code': parsed.zipPostalCode,
-			'Birthday': parsed.birthday,
+			Birthday: parsed.birthday,
 			'Hackatime Project': parsed.hackatimeProject,
 			'Optional - Override Hours Spent': parsed.hoursSpent,
-			'Pathway': parsed.pathway,
-			'Week': parsed.week
+			Pathway: parsed.pathway,
+			Week: parsed.week
 		};
 
-		const records = await base(env.AIRTABLE_YSWS_TABLE_ID).create([
+		const records = await base(process.env.AIRTABLE_YSWS_TABLE_ID).create([
 			{ fields: airtableFields }
 		]);
 
@@ -117,11 +126,11 @@ export const POST: RequestHandler = async (event) => {
 		const base64 = Buffer.from(arrayBuffer).toString('base64');
 
 		const uploadResponse = await fetch(
-			`https://content.airtable.com/v0/${env.AIRTABLE_BASE_ID}/${recordId}/Screenshot/uploadAttachment`,
+			`https://content.airtable.com/v0/${process.env.AIRTABLE_BASE_ID}/${recordId}/Screenshot/uploadAttachment`,
 			{
 				method: 'POST',
 				headers: {
-					Authorization: `Bearer ${env.AIRTABLE_API_TOKEN}`,
+					Authorization: `Bearer ${process.env.AIRTABLE_API_TOKEN}`,
 					'Content-Type': 'application/json'
 				},
 				body: JSON.stringify({

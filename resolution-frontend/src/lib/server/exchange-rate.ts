@@ -1,5 +1,3 @@
-import { env } from '$env/dynamic/private';
-
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour
 
 let cachedRate: number | null = null;
@@ -37,7 +35,7 @@ export async function getCadToUsdRate(): Promise<number> {
 	}
 
 	// Use env override or fallback
-	const envRate = env.CAD_TO_USD_RATE ? parseFloat(env.CAD_TO_USD_RATE) : null;
+	const envRate = process.env.CAD_TO_USD_RATE ? parseFloat(process.env.CAD_TO_USD_RATE) : null;
 	if (envRate && envRate > 0) return envRate;
 
 	return FALLBACK_CAD_TO_USD;

@@ -11,10 +11,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 
 	const [assignments, weekContents] = await Promise.all([
-		db
-			.select()
-			.from(ambassadorPathway)
-			.where(eq(ambassadorPathway.userId, user.id)),
+		db.select().from(ambassadorPathway).where(eq(ambassadorPathway.userId, user.id)),
 		db.select().from(pathwayWeekContent)
 	]);
 
@@ -22,17 +19,20 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw error(403, 'You are not an ambassador');
 	}
 
-	const contentByPathway = weekContents.reduce((acc, c) => {
-		if (!acc[c.pathway]) acc[c.pathway] = {};
-		acc[c.pathway][c.weekNumber] = {
-			title: c.title,
-			isPublished: c.isPublished
-		};
-		return acc;
-	}, {} as Record<string, Record<number, { title: string; isPublished: boolean }>>);
+	const contentByPathway = weekContents.reduce(
+		(acc, c) => {
+			if (!acc[c.pathway]) acc[c.pathway] = {};
+			acc[c.pathway][c.weekNumber] = {
+				title: c.title,
+				isPublished: c.isPublished
+			};
+			return acc;
+		},
+		{} as Record<string, Record<number, { title: string; isPublished: boolean }>>
+	);
 
 	return {
-		assignments: assignments.map(a => a.pathway),
+		assignments: assignments.map((a) => a.pathway),
 		contentByPathway
 	};
 };

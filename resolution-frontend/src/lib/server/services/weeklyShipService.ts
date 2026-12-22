@@ -18,7 +18,8 @@ export const WeeklyShipService = {
 		goalText: string;
 		workshopId?: string;
 	}): Promise<WeeklyShip> {
-		const [created] = await db.insert(weeklyShip)
+		const [created] = await db
+			.insert(weeklyShip)
 			.values({
 				userId: data.userId,
 				seasonId: data.seasonId,
@@ -49,7 +50,8 @@ export const WeeklyShipService = {
 			throw new Error('Ship not found or access denied');
 		}
 
-		const [updated] = await db.update(weeklyShip)
+		const [updated] = await db
+			.update(weeklyShip)
 			.set({
 				status: 'SHIPPED',
 				proofUrl,
@@ -79,7 +81,8 @@ export const WeeklyShipService = {
 			throw new Error('Ship not found or access denied');
 		}
 
-		const [updated] = await db.update(weeklyShip)
+		const [updated] = await db
+			.update(weeklyShip)
 			.set({
 				status,
 				shippedAt: status === 'SHIPPED' ? new Date() : undefined,
@@ -112,31 +115,30 @@ export const WeeklyShipService = {
 	/**
 	 * Count shipped items for a user in a specific week.
 	 */
-	async countShippedForWeek(
-		userId: string,
-		seasonId: string,
-		weekNumber: number
-	): Promise<number> {
-		const result = await db.select({ count: sql<number>`count(*)::int` })
+	async countShippedForWeek(userId: string, seasonId: string, weekNumber: number): Promise<number> {
+		const result = await db
+			.select({ count: sql<number>`count(*)::int` })
 			.from(weeklyShip)
-			.where(and(
-				eq(weeklyShip.userId, userId),
-				eq(weeklyShip.seasonId, seasonId),
-				eq(weeklyShip.weekNumber, weekNumber),
-				eq(weeklyShip.status, 'SHIPPED')
-			));
+			.where(
+				and(
+					eq(weeklyShip.userId, userId),
+					eq(weeklyShip.seasonId, seasonId),
+					eq(weeklyShip.weekNumber, weekNumber),
+					eq(weeklyShip.status, 'SHIPPED')
+				)
+			);
 		return result[0]?.count ?? 0;
 	},
 
 	/**
 	 * Get all ships for a user across the entire season.
 	 */
-	async getUserSeasonShips(userId: string, seasonId: string): Promise<(WeeklyShip & { workshop: typeof workshop.$inferSelect | null })[]> {
+	async getUserSeasonShips(
+		userId: string,
+		seasonId: string
+	): Promise<(WeeklyShip & { workshop: typeof workshop.$inferSelect | null })[]> {
 		return db.query.weeklyShip.findMany({
-			where: and(
-				eq(weeklyShip.userId, userId),
-				eq(weeklyShip.seasonId, seasonId)
-			),
+			where: and(eq(weeklyShip.userId, userId), eq(weeklyShip.seasonId, seasonId)),
 			with: { workshop: true },
 			orderBy: [asc(weeklyShip.weekNumber), asc(weeklyShip.createdAt)]
 		});
@@ -146,15 +148,13 @@ export const WeeklyShipService = {
 	 * Get ship stats for a user in a season.
 	 */
 	async getUserShipStats(userId: string, seasonId: string) {
-		const ships = await db.select({
-			status: weeklyShip.status,
-			count: sql<number>`count(*)::int`
-		})
+		const ships = await db
+			.select({
+				status: weeklyShip.status,
+				count: sql<number>`count(*)::int`
+			})
 			.from(weeklyShip)
-			.where(and(
-				eq(weeklyShip.userId, userId),
-				eq(weeklyShip.seasonId, seasonId)
-			))
+			.where(and(eq(weeklyShip.userId, userId), eq(weeklyShip.seasonId, seasonId)))
 			.groupBy(weeklyShip.status);
 
 		const stats = {
@@ -190,7 +190,9 @@ export const WeeklyShipService = {
 	/**
 	 * Get ships tied to a specific workshop.
 	 */
-	async getWorkshopShips(workshopId: string): Promise<(WeeklyShip & { user: typeof user.$inferSelect })[]> {
+	async getWorkshopShips(
+		workshopId: string
+	): Promise<(WeeklyShip & { user: typeof user.$inferSelect })[]> {
 		return db.query.weeklyShip.findMany({
 			where: eq(weeklyShip.workshopId, workshopId),
 			with: { user: true },

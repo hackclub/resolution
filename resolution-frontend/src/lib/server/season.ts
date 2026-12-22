@@ -1,4 +1,3 @@
-import { env } from '$env/dynamic/private';
 import { db } from './db';
 import { programSeason } from './db/schema';
 import { eq } from 'drizzle-orm';
@@ -22,14 +21,14 @@ import { eq } from 'drizzle-orm';
  */
 
 function getEnvDate(key: string): Date | null {
-	const value = env[key];
+	const value = process.env[key];
 	if (!value) return null;
 	const date = new Date(value);
 	return isNaN(date.getTime()) ? null : date;
 }
 
 function getEnvNumber(key: string, fallback: number): number {
-	const value = env[key];
+	const value = process.env[key];
 	if (!value) return fallback;
 	const num = parseInt(value, 10);
 	return isNaN(num) ? fallback : num;
@@ -55,15 +54,15 @@ export interface SeasonConfig {
  * Get season config from environment variables.
  * Only SEASON_STARTS is required - everything else is derived or has defaults.
  */
-export function getSeasonConfigFromEnv(): SeasonConfig | null {
+function getSeasonConfigFromEnv(): SeasonConfig | null {
 	const startsAt = getEnvDate('SEASON_STARTS');
 
 	if (!startsAt) {
 		return null;
 	}
 
-	const name = env.SEASON_NAME || 'Resolution';
-	const slug = env.SEASON_SLUG || 's1';
+	const name = process.env.SEASON_NAME || 'Resolution';
+	const slug = process.env.SEASON_SLUG || 's1';
 	const totalWeeks = getEnvNumber('SEASON_TOTAL_WEEKS', 8);
 	const signupBufferDays = getEnvNumber('SEASON_SIGNUP_BUFFER_DAYS', 20);
 
@@ -100,7 +99,8 @@ export async function ensureSeasonFromEnv() {
 
 	let season;
 	if (existing) {
-		const [updated] = await db.update(programSeason)
+		const [updated] = await db
+			.update(programSeason)
 			.set({
 				name: config.name,
 				signupOpensAt: config.signupOpensAt,
@@ -114,7 +114,8 @@ export async function ensureSeasonFromEnv() {
 			.returning();
 		season = updated;
 	} else {
-		const [created] = await db.insert(programSeason)
+		const [created] = await db
+			.insert(programSeason)
 			.values({
 				name: config.name,
 				slug: config.slug,
@@ -129,7 +130,9 @@ export async function ensureSeasonFromEnv() {
 		season = created;
 	}
 
-	console.log(`Season "${season.name}" synced (starts: ${config.startsAt.toDateString()}, ends: ${config.endsAt.toDateString()})`);
+	console.log(
+		`Season "${season.name}" synced (starts: ${config.startsAt.toDateString()}, ends: ${config.endsAt.toDateString()})`
+	);
 	return season;
 }
 

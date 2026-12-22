@@ -2,11 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAuth } from '$lib/server/auth/guard';
 import { WeeklyShipService } from '$lib/server/services';
-import {
-	validateJson,
-	markShippedSchema,
-	updateShipStatusSchema
-} from '$lib/server/validation';
+import { validateJson, markShippedSchema, updateShipStatusSchema } from '$lib/server/validation';
 
 export const PATCH: RequestHandler = async (event) => {
 	const { user } = requireAuth(event);
@@ -23,12 +19,7 @@ export const PATCH: RequestHandler = async (event) => {
 			})
 		);
 
-		const ship = await WeeklyShipService.markShipped(
-			shipId,
-			user.id,
-			data.proofUrl,
-			data.notes
-		);
+		const ship = await WeeklyShipService.markShipped(shipId, user.id, data.proofUrl, data.notes);
 
 		return json(ship);
 	}

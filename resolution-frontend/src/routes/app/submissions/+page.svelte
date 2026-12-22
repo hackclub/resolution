@@ -19,7 +19,7 @@
 		['fixed', 'Fixed']
 	];
 
-	function statusOf(s: typeof data.submissions[number]): Exclude<StatusFilter, 'all'> {
+	function statusOf(s: (typeof data.submissions)[number]): Exclude<StatusFilter, 'all'> {
 		if (s.isRejected && s.fixed) return 'fixed';
 		if (s.isRejected) return 'rejected';
 		if (s.isSubmittedYSWS) return 'submitted';
@@ -34,9 +34,7 @@
 		})
 	);
 
-	const pathwaysPresent = $derived(
-		Array.from(new Set(data.submissions.map((s) => s.pathway)))
-	);
+	const pathwaysPresent = $derived(Array.from(new Set(data.submissions.map((s) => s.pathway))));
 
 	const statusCounts = $derived({
 		all: data.submissions.length,
@@ -153,17 +151,13 @@
 
 						<div class="submission-body">
 							{#if submission.screenshotUrl}
-							<a
-								href={submission.screenshotUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="screenshot-link"
-							>
-									<img
-										src={submission.screenshotUrl}
-										alt="Project screenshot"
-										class="screenshot"
-									/>
+								<a
+									href={submission.screenshotUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="screenshot-link"
+								>
+									<img src={submission.screenshotUrl} alt="Project screenshot" class="screenshot" />
 								</a>
 							{/if}
 
@@ -182,7 +176,9 @@
 										<a href={submission.codeUrl} target="_blank" rel="noopener noreferrer">Code</a>
 									{/if}
 									{#if submission.playableUrl}
-										<a href={submission.playableUrl} target="_blank" rel="noopener noreferrer">Playable</a>
+										<a href={submission.playableUrl} target="_blank" rel="noopener noreferrer">
+											Playable
+										</a>
 									{/if}
 								</div>
 							</div>
@@ -195,7 +191,10 @@
 									<a
 										href="https://github.com/{submission.githubUsername}"
 										target="_blank"
-										rel="noopener noreferrer">@{submission.githubUsername}</a>
+										rel="noopener noreferrer"
+									>
+										@{submission.githubUsername}
+									</a>
 								</span>
 							{/if}
 							{#if submission.hackatimeProject}
@@ -304,7 +303,10 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: background 0.15s, border-color 0.15s, color 0.15s;
+		transition:
+			background 0.15s,
+			border-color 0.15s,
+			color 0.15s;
 	}
 
 	.pill:hover {

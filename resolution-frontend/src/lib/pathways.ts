@@ -11,9 +11,8 @@ export type PathwayId = (typeof PATHWAYS)[number]['id'];
 
 export const PATHWAY_IDS: string[] = PATHWAYS.map((p) => p.id);
 
-export const PATHWAY_INFO: Record<string, { label: string; icon: string; color: string }> = Object.fromEntries(
-	PATHWAYS.map((p) => [p.id, { label: p.label, icon: p.icon, color: p.color }])
-);
+export const PATHWAY_INFO: Record<string, { label: string; icon: string; color: string }> =
+	Object.fromEntries(PATHWAYS.map((p) => [p.id, { label: p.label, icon: p.icon, color: p.color }]));
 
 export const PATHWAY_LABELS: Record<string, string> = Object.fromEntries(
 	PATHWAYS.map((p) => [p.id, p.label])

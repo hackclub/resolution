@@ -1,6 +1,4 @@
-import { env } from '$env/dynamic/private';
 import { createSign } from 'crypto';
-import { error } from '@sveltejs/kit';
 import { requireAdminOrAmbassador } from '$lib/server/auth/guard';
 import type { RequestHandler } from './$types';
 
@@ -9,8 +7,8 @@ export const POST: RequestHandler = async (event) => {
 
 	const toSign = await event.request.text();
 
-	const privateKey = env.QZ_PRIVATE_KEY?.replace(/\\n/g, '\n');
-	const password = env.QZ_PK_PASSWORD;
+	const privateKey = process.env.QZ_PRIVATE_KEY?.replace(/\\n/g, '\n');
+	const password = process.env.QZ_PK_PASSWORD;
 
 	if (!privateKey) {
 		return new Response('QZ private key not configured', { status: 500 });
@@ -19,14 +17,11 @@ export const POST: RequestHandler = async (event) => {
 	try {
 		const sign = createSign('SHA512');
 		sign.update(toSign);
-		const signature = sign.sign(
-			{ key: privateKey, passphrase: password || '' },
-			'base64'
-		);
+		const signature = sign.sign({ key: privateKey, passphrase: password || '' }, 'base64');
 		return new Response(signature, {
 			headers: { 'Content-Type': 'text/plain' }
 		});
-	} catch (e) {
+	} catch {
 		return new Response('Signing failed', { status: 500 });
 	}
 };

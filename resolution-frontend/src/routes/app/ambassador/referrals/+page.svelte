@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Icon from '$lib/components/Icon.svelte';
 
 	import { PATHWAY_INFO } from '$lib/pathways';
@@ -17,7 +17,7 @@
 	let expandedLinks = $state<Set<string>>(new Set());
 
 	function copyLink(code: string, linkId: string) {
-		navigator.clipboard.writeText(`${$page.url.origin}/ref/${code}`);
+		navigator.clipboard.writeText(`${page.url.origin}/ref/${code}`);
 		copiedId = linkId;
 		setTimeout(() => {
 			copiedId = null;
@@ -61,192 +61,178 @@
 </svelte:head>
 
 <div class="referrals-container">
-		<a href="/app/ambassador" class="back-link">
-			<Icon icon="back" alt="Back" size={20} />
-			Back to Ambassador Dashboard
-		</a>
+	<a href="/app/ambassador" class="back-link">
+		<Icon icon="back" alt="Back" size={20} />
+		Back to Ambassador Dashboard
+	</a>
 
-		<header>
-			<h1>Referral Links</h1>
-			<p class="subtitle">Create and manage referral links for your pathways</p>
-		</header>
+	<header>
+		<h1>Referral Links</h1>
+		<p class="subtitle">Create and manage referral links for your pathways</p>
+	</header>
 
-		<!-- Create Link Form -->
-		<section class="card create-section">
-			<h2>Create Referral Link</h2>
-			<form method="POST" action="?/createLink" use:enhance class="create-form">
-				<div class="form-row">
-					<div class="form-group">
-						<label for="pathway">Pathway</label>
-						<select id="pathway" name="pathway" bind:value={selectedPathway} required>
-							<option value="" disabled>Select a pathway</option>
-							{#each data.assignments as pathway}
-								{@const info = pathwayInfo[pathway]}
-								<option value={pathway}>{info.label}</option>
-							{/each}
-						</select>
-					</div>
-					<div class="form-group">
-						<label for="slug">Slug <span class="optional">(optional)</span></label>
-						<input
-							id="slug"
-							name="slug"
-							type="text"
-							placeholder="e.g. my-link"
-							pattern="[a-zA-Z0-9_\-]{'{'}3,32{'}'}"
-							bind:value={linkSlug}
-						/>
-						<span class="field-hint">/ref/{linkSlug || 'auto-generated'}</span>
-					</div>
-					<div class="form-group">
-						<label for="label">Label <span class="optional">(optional)</span></label>
-						<input
-							id="label"
-							name="label"
-							type="text"
-							placeholder="e.g. Instagram Bio, Discord Server"
-							bind:value={linkLabel}
-						/>
-					</div>
-					<button type="submit" class="btn btn-primary create-btn" disabled={!selectedPathway}>
-						<Icon icon="plus" color="ffffff" size={16} />
-						Create Link
-					</button>
+	<!-- Create Link Form -->
+	<section class="card create-section">
+		<h2>Create Referral Link</h2>
+		<form method="POST" action="?/createLink" use:enhance class="create-form">
+			<div class="form-row">
+				<div class="form-group">
+					<label for="pathway">Pathway</label>
+					<select id="pathway" name="pathway" bind:value={selectedPathway} required>
+						<option value="" disabled>Select a pathway</option>
+						{#each data.assignments as pathway}
+							{@const info = pathwayInfo[pathway]}
+							<option value={pathway}>{info.label}</option>
+						{/each}
+					</select>
 				</div>
-			</form>
-		</section>
-
-		<!-- Links by Pathway -->
-		{#if data.referralLinks.length === 0}
-			<div class="empty-state">
-				<p>You haven't created any referral links yet.</p>
-				<p class="hint">Use the form above to create your first link.</p>
+				<div class="form-group">
+					<label for="slug">Slug <span class="optional">(optional)</span></label>
+					<input
+						id="slug"
+						name="slug"
+						type="text"
+						placeholder="e.g. my-link"
+						pattern="[a-zA-Z0-9_\-]{'{'}3,32{'}'}"
+						bind:value={linkSlug}
+					/>
+					<span class="field-hint">/ref/{linkSlug || 'auto-generated'}</span>
+				</div>
+				<div class="form-group">
+					<label for="label">Label <span class="optional">(optional)</span></label>
+					<input
+						id="label"
+						name="label"
+						type="text"
+						placeholder="e.g. Instagram Bio, Discord Server"
+						bind:value={linkLabel}
+					/>
+				</div>
+				<button type="submit" class="btn btn-primary create-btn" disabled={!selectedPathway}>
+					<Icon icon="plus" color="ffffff" size={16} />
+					Create Link
+				</button>
 			</div>
-		{:else}
-			{#each pathwaysWithLinks as pathway}
-				{@const info = pathwayInfo[pathway]}
-				{@const links = getLinksByPathway(pathway)}
-				<section class="card pathway-section">
-					<div class="pathway-header">
-						<Icon icon={info.icon} color={info.color} alt={info.label} size={28} />
-						<h2>{info.label}</h2>
-						<span class="link-count">{links.length} link{links.length !== 1 ? 's' : ''}</span>
-					</div>
+		</form>
+	</section>
 
-					<div class="links-list">
-						{#each links as link}
-							<div class="link-item" class:inactive={!link.isActive}>
-								<div class="link-top">
-									<div class="link-info">
-										<div class="link-url-row">
-											<code class="link-url"
-												>{$page.url.origin}/ref/{link.code}</code
-											>
-											<button
-												class="btn btn-small btn-copy"
-												onclick={() => copyLink(link.code, link.id)}
-											>
-												{#if copiedId === link.id}
-													<Icon icon="checkmark" color="33d6a6" size={14} />
-													Copied!
-												{:else}
-													<Icon icon="copy" color="338eda" size={14} />
-													Copy
-												{/if}
-											</button>
-										</div>
-										{#if link.label}
-											<span class="link-label">{link.label}</span>
-										{/if}
-										<div class="link-meta">
-											<span class="status-badge" class:active={link.isActive}>
-												{link.isActive ? 'Active' : 'Inactive'}
-											</span>
-											<span class="signup-count">
-											<Icon icon="person" size={14} />
-												{link.signups.length} signup{link.signups.length !== 1
-													? 's'
-													: ''}
-											</span>
-											<span class="created-date">
-												Created {formatDate(link.createdAt)}
-											</span>
-										</div>
-									</div>
-									<div class="link-actions">
-										<form method="POST" action="?/toggleLink" use:enhance>
-											<input type="hidden" name="linkId" value={link.id} />
-											<button
-												type="submit"
-												class="btn btn-small"
-												class:btn-active={link.isActive}
-												class:btn-inactive={!link.isActive}
-											>
-												{link.isActive ? 'Deactivate' : 'Activate'}
-											</button>
-										</form>
-										<form
-											method="POST"
-											action="?/deleteLink"
-											use:enhance
-											onsubmit={(e) => {
-												if (
-													!confirm(
-														'Delete this referral link? This cannot be undone.'
-													)
-												) {
-													e.preventDefault();
-												}
-											}}
+	<!-- Links by Pathway -->
+	{#if data.referralLinks.length === 0}
+		<div class="empty-state">
+			<p>You haven't created any referral links yet.</p>
+			<p class="hint">Use the form above to create your first link.</p>
+		</div>
+	{:else}
+		{#each pathwaysWithLinks as pathway}
+			{@const info = pathwayInfo[pathway]}
+			{@const links = getLinksByPathway(pathway)}
+			<section class="card pathway-section">
+				<div class="pathway-header">
+					<Icon icon={info.icon} color={info.color} alt={info.label} size={28} />
+					<h2>{info.label}</h2>
+					<span class="link-count">{links.length} link{links.length !== 1 ? 's' : ''}</span>
+				</div>
+
+				<div class="links-list">
+					{#each links as link}
+						<div class="link-item" class:inactive={!link.isActive}>
+							<div class="link-top">
+								<div class="link-info">
+									<div class="link-url-row">
+										<code class="link-url">{page.url.origin}/ref/{link.code}</code>
+										<button
+											class="btn btn-small btn-copy"
+											onclick={() => copyLink(link.code, link.id)}
 										>
-											<input type="hidden" name="linkId" value={link.id} />
-											<button type="submit" class="btn btn-small btn-danger">
-											<Icon icon="delete" color="ec3750" size={14} />
-											</button>
-										</form>
+											{#if copiedId === link.id}
+												<Icon icon="checkmark" color="33d6a6" size={14} />
+												Copied!
+											{:else}
+												<Icon icon="copy" color="338eda" size={14} />
+												Copy
+											{/if}
+										</button>
+									</div>
+									{#if link.label}
+										<span class="link-label">{link.label}</span>
+									{/if}
+									<div class="link-meta">
+										<span class="status-badge" class:active={link.isActive}>
+											{link.isActive ? 'Active' : 'Inactive'}
+										</span>
+										<span class="signup-count">
+											<Icon icon="person" size={14} />
+											{link.signups.length} signup{link.signups.length !== 1 ? 's' : ''}
+										</span>
+										<span class="created-date">Created {formatDate(link.createdAt)}</span>
 									</div>
 								</div>
-
-								{#if link.signups.length > 0}
-									<button
-										class="expand-btn"
-										onclick={() => toggleExpanded(link.id)}
+								<div class="link-actions">
+									<form method="POST" action="?/toggleLink" use:enhance>
+										<input type="hidden" name="linkId" value={link.id} />
+										<button
+											type="submit"
+											class="btn btn-small"
+											class:btn-active={link.isActive}
+											class:btn-inactive={!link.isActive}
+										>
+											{link.isActive ? 'Deactivate' : 'Activate'}
+										</button>
+									</form>
+									<form
+										method="POST"
+										action="?/deleteLink"
+										use:enhance
+										onsubmit={(e) => {
+											if (!confirm('Delete this referral link? This cannot be undone.')) {
+												e.preventDefault();
+											}
+										}}
 									>
-										<Icon icon={expandedLinks.has(link.id) ? 'up-caret' : 'down-caret'} size={14} />
-										{expandedLinks.has(link.id) ? 'Hide' : 'Show'} signups
-									</button>
-
-									{#if expandedLinks.has(link.id)}
-										<div class="signups-list">
-											{#each link.signups as signup}
-												<div class="signup-row">
-													<span class="signup-name">
-														{signup.firstName || ''}
-														{signup.lastName || ''}
-													</span>
-													<span class="signup-email">{signup.email}</span>
-													<span class="signup-date"
-														>{formatDate(signup.createdAt)}</span
-													>
-												</div>
-											{/each}
-										</div>
-									{/if}
-								{/if}
+										<input type="hidden" name="linkId" value={link.id} />
+										<button type="submit" class="btn btn-small btn-danger">
+											<Icon icon="delete" color="ec3750" size={14} />
+										</button>
+									</form>
+								</div>
 							</div>
-						{/each}
-					</div>
-				</section>
-			{/each}
-		{/if}
-	</div>
+
+							{#if link.signups.length > 0}
+								<button class="expand-btn" onclick={() => toggleExpanded(link.id)}>
+									<Icon icon={expandedLinks.has(link.id) ? 'up-caret' : 'down-caret'} size={14} />
+									{expandedLinks.has(link.id) ? 'Hide' : 'Show'} signups
+								</button>
+
+								{#if expandedLinks.has(link.id)}
+									<div class="signups-list">
+										{#each link.signups as signup}
+											<div class="signup-row">
+												<span class="signup-name">
+													{signup.firstName || ''}
+													{signup.lastName || ''}
+												</span>
+												<span class="signup-email">{signup.email}</span>
+												<span class="signup-date">{formatDate(signup.createdAt)}</span>
+											</div>
+										{/each}
+									</div>
+								{/if}
+							{/if}
+						</div>
+					{/each}
+				</div>
+			</section>
+		{/each}
+	{/if}
+</div>
 
 <style>
 	.referrals-container {
 		min-height: 100vh;
 		padding: 2rem;
 		color: #1f2d3d;
-		font-family: 'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-family:
+			'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 		background: #fff;
 		max-width: 1000px;
 		margin: 0 auto;

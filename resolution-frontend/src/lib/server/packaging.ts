@@ -12,7 +12,7 @@ export interface PackagingItem {
 	quantity: number;
 }
 
-export type PackagingCategory = 'lettermail' | 'bubble_mailer' | 'box';
+type PackagingCategory = 'lettermail' | 'bubble_mailer' | 'box';
 
 export interface Packaging {
 	category: PackagingCategory;
@@ -71,9 +71,7 @@ function itemFootprintFits(item: PackagingItem, L: number, W: number): boolean {
 // Try to pack items into a container with interior floor L x W. Stack by height.
 // Returns the total stack height, or Infinity if any item can't fit the footprint.
 export function packHeight(items: PackagingItem[], L: number, W: number): number {
-	const sorted = [...items].sort(
-		(a, b) => b.lengthIn * b.widthIn - a.lengthIn * a.widthIn
-	);
+	const sorted = [...items].sort((a, b) => b.lengthIn * b.widthIn - a.lengthIn * a.widthIn);
 	let stack = 0;
 	for (const it of sorted) {
 		if (!itemFootprintFits(it, L, W)) return Infinity;
@@ -103,8 +101,10 @@ export function selectPackaging(items: PackagingItem[]): Packaging {
 
 	// --- Tier 1: Lettermail (flat, tiny) ---
 	const letterH = packHeight(items, LETTERMAIL_ENVELOPE.lengthIn, LETTERMAIL_ENVELOPE.widthIn);
-	const letterMaxL = Math.max(LETTERMAIL_ENVELOPE.lengthIn, LETTERMAIL_ENVELOPE.widthIn) * INCHES_TO_MM;
-	const letterMaxW = Math.min(LETTERMAIL_ENVELOPE.lengthIn, LETTERMAIL_ENVELOPE.widthIn) * INCHES_TO_MM;
+	const letterMaxL =
+		Math.max(LETTERMAIL_ENVELOPE.lengthIn, LETTERMAIL_ENVELOPE.widthIn) * INCHES_TO_MM;
+	const letterMaxW =
+		Math.min(LETTERMAIL_ENVELOPE.lengthIn, LETTERMAIL_ENVELOPE.widthIn) * INCHES_TO_MM;
 	if (
 		letterH * INCHES_TO_MM <= LETTERMAIL_MAX_H_MM &&
 		letterMaxL <= LETTERMAIL_MAX_L_MM &&

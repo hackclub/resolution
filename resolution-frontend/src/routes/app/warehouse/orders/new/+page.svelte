@@ -27,9 +27,7 @@
 	let tagSuggestions = $derived(() => {
 		const q = tagInput.trim().toLowerCase();
 		if (!q) return [];
-		return data.allTags.filter(
-			(t) => t.toLowerCase().includes(q) && !tagsArray.includes(t)
-		);
+		return data.allTags.filter((t) => t.toLowerCase().includes(q) && !tagsArray.includes(t));
 	});
 
 	function addTag(tag: string) {
@@ -121,11 +119,56 @@
 	];
 
 	const usStates = [
-		'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
-		'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD',
-		'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ',
-		'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC',
-		'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
+		'AL',
+		'AK',
+		'AZ',
+		'AR',
+		'CA',
+		'CO',
+		'CT',
+		'DE',
+		'FL',
+		'GA',
+		'HI',
+		'ID',
+		'IL',
+		'IN',
+		'IA',
+		'KS',
+		'KY',
+		'LA',
+		'ME',
+		'MD',
+		'MA',
+		'MI',
+		'MN',
+		'MS',
+		'MO',
+		'MT',
+		'NE',
+		'NV',
+		'NH',
+		'NJ',
+		'NM',
+		'NY',
+		'NC',
+		'ND',
+		'OH',
+		'OK',
+		'OR',
+		'PA',
+		'RI',
+		'SC',
+		'SD',
+		'TN',
+		'TX',
+		'UT',
+		'VT',
+		'VA',
+		'WA',
+		'WV',
+		'WI',
+		'WY',
 		'DC'
 	];
 
@@ -139,9 +182,7 @@
 		const q = searchQuery.trim().toLowerCase();
 		if (!q) return [];
 		return data.items.filter(
-			(item) =>
-				item.name.toLowerCase().includes(q) ||
-				item.sku.toLowerCase().includes(q)
+			(item) => item.name.toLowerCase().includes(q) || item.sku.toLowerCase().includes(q)
 		);
 	});
 
@@ -235,7 +276,9 @@
 			}
 
 			const result = await res.json();
-			estimatedRates = (result.rates || []).sort((a: ShippingRate, b: ShippingRate) => a.priceDetails.total - b.priceDetails.total);
+			estimatedRates = (result.rates || []).sort(
+				(a: ShippingRate, b: ShippingRate) => a.priceDetails.total - b.priceDetails.total
+			);
 			packaging = result.packaging || null;
 			hasEstimated = true;
 		} catch {
@@ -268,7 +311,17 @@
 	});
 
 	function canAdvance(s: number): boolean {
-		if (s === 1) return !!firstName && !!lastName && !!email && !!addressLine1 && !!city && !!stateProvince && !!postalCode && !!country;
+		if (s === 1)
+			return (
+				!!firstName &&
+				!!lastName &&
+				!!email &&
+				!!addressLine1 &&
+				!!city &&
+				!!stateProvince &&
+				!!postalCode &&
+				!!country
+			);
 		if (s === 2) return addedItems().length > 0 && stockErrors().length === 0;
 		if (s === 3) return !!selectedRate;
 		if (s === 4) return true;
@@ -300,7 +353,9 @@
 			class:active={step === i + 1}
 			class:completed={step > i + 1}
 			disabled={i + 1 > step}
-			onclick={() => { if (i + 1 < step) step = i + 1; }}
+			onclick={() => {
+				if (i + 1 < step) step = i + 1;
+			}}
 		>
 			<span class="step-num">{i + 1}</span>
 			<span class="step-label">{label}</span>
@@ -311,15 +366,19 @@
 	{/each}
 </div>
 
-<form method="POST" action="?/createOrder" use:enhance={() => {
-	return async ({ result, update }) => {
-		if (result.type === 'failure') {
-			await update({ reset: false });
-		} else {
-			await update();
-		}
-	};
-}}>
+<form
+	method="POST"
+	action="?/createOrder"
+	use:enhance={() => {
+		return async ({ result, update }) => {
+			if (result.type === 'failure') {
+				await update({ reset: false });
+			} else {
+				await update();
+			}
+		};
+	}}
+>
 	<!-- Step 1: Address -->
 	{#if step === 1}
 		<section class="card">
@@ -380,7 +439,13 @@
 				</label>
 				<label class="field">
 					<span class="label">Country <span class="required">*</span></span>
-					<select bind:value={country} onchange={() => { stateProvince = ''; }} required>
+					<select
+						bind:value={country}
+						onchange={() => {
+							stateProvince = '';
+						}}
+						required
+					>
 						{#each countries as c}
 							<option value={c.code}>{c.name}</option>
 						{/each}
@@ -405,10 +470,19 @@
 					<ul class="search-dropdown">
 						{#each searchResults() as item (item.id)}
 							<li>
-								<button type="button" class="search-result-btn" onclick={() => addItem(item)} disabled={item.quantity === 0}>
+								<button
+									type="button"
+									class="search-result-btn"
+									onclick={() => addItem(item)}
+									disabled={item.quantity === 0}
+								>
 									<span class="result-name">{item.name}</span>
 									<code>{item.sku}</code>
-									<span class="result-stock" class:result-stock-low={item.quantity > 0 && item.quantity <= 5} class:result-stock-out={item.quantity === 0}>
+									<span
+										class="result-stock"
+										class:result-stock-low={item.quantity > 0 && item.quantity <= 5}
+										class:result-stock-out={item.quantity === 0}
+									>
 										{item.quantity === 0 ? 'Out of stock' : `${item.quantity} in stock`}
 									</span>
 								</button>
@@ -434,13 +508,19 @@
 						</thead>
 						<tbody>
 							{#each addedItems() as item (item.id)}
-								{@const sizingOptions = item.sizing ? item.sizing.split(',').map((s) => s.trim()) : []}
+								{@const sizingOptions = item.sizing
+									? item.sizing.split(',').map((s) => s.trim())
+									: []}
 								{@const qty = itemQuantities[item.id] || 0}
 								{@const overStock = qty > item.quantity}
 								<tr class:row-error={overStock}>
 									<td class="item-name">
 										{item.name}
-										<span class="stock-badge" class:stock-badge-low={item.quantity > 0 && item.quantity <= 5} class:stock-badge-out={item.quantity === 0}>
+										<span
+											class="stock-badge"
+											class:stock-badge-low={item.quantity > 0 && item.quantity <= 5}
+											class:stock-badge-out={item.quantity === 0}
+										>
 											{item.quantity} in stock
 										</span>
 									</td>
@@ -450,7 +530,9 @@
 											<select
 												class="sizing-select"
 												value={itemSizing[item.id] || ''}
-												onchange={(e) => itemSizing[item.id] = (e.target as HTMLSelectElement).value}
+												onchange={(e) =>
+													(itemSizing[item.id] = (e.target as HTMLSelectElement).value)
+												}
 												required={qty > 0}
 											>
 												<option value="">Select size</option>
@@ -470,7 +552,10 @@
 											min="1"
 											max={item.quantity || undefined}
 											value={qty}
-											oninput={(e) => { itemQuantities[item.id] = parseInt((e.target as HTMLInputElement).value) || 0; }}
+											oninput={(e) => {
+												itemQuantities[item.id] =
+													parseInt((e.target as HTMLInputElement).value) || 0;
+											}}
 										/>
 										{#if overStock}
 											<div class="qty-error">Max {item.quantity}</div>
@@ -480,8 +565,13 @@
 										<button
 											type="button"
 											class="remove-btn"
-											onclick={() => { itemQuantities[item.id] = 0; delete itemSizing[item.id]; }}
-										>✕</button>
+											onclick={() => {
+												itemQuantities[item.id] = 0;
+												delete itemSizing[item.id];
+											}}
+										>
+											✕
+										</button>
 									</td>
 								</tr>
 							{/each}
@@ -491,7 +581,10 @@
 				{#if stockErrors().length > 0}
 					<div class="stock-error-banner">
 						{#each stockErrors() as err}
-							<div>Not enough stock for <strong>{err.name}</strong>: {err.available} available, {err.requested} requested</div>
+							<div>
+								Not enough stock for <strong>{err.name}</strong>: {err.available} available,
+								{err.requested} requested
+							</div>
 						{/each}
 					</div>
 				{/if}
@@ -505,18 +598,31 @@
 	{#if step === 3}
 		<section class="card">
 			<h3 class="section-heading">Choose Shipping</h3>
-			<p class="hint" style="margin-bottom: 0.75rem;">⚠️ Shipping costs are estimates and may be adjusted. Final costs will be determined at time of shipment.</p>
+			<p class="hint" style="margin-bottom: 0.75rem;">
+				⚠️ Shipping costs are estimates and may be adjusted. Final costs will be determined at time
+				of shipment.
+			</p>
 			{#if estimateLoading}
 				<p class="hint">Estimating shipping costs...</p>
 			{:else if estimateError}
 				<p class="estimate-error">{estimateError}</p>
-				<button type="button" class="nav-btn" onclick={estimateShipping} style="margin-top: 0.75rem;">Retry</button>
+				<button
+					type="button"
+					class="nav-btn"
+					onclick={estimateShipping}
+					style="margin-top: 0.75rem;"
+				>
+					Retry
+				</button>
 			{:else if hasEstimated && estimatedRates.length > 0}
 				{#if packaging}
 					<div class="packaging-note">
 						<strong>Ship as:</strong> {packaging.label}
 						{#if packaging.subjectToChange}
-							<div class="packaging-warn">⚠ Items may not fit any standard box — SUBJECT TO CHANGE. Warehouse staff will verify before shipping.</div>
+							<div class="packaging-warn">
+								⚠ Items may not fit any standard box — SUBJECT TO CHANGE. Warehouse staff will
+								verify before shipping.
+							</div>
 						{/if}
 					</div>
 				{/if}
@@ -526,11 +632,13 @@
 							type="button"
 							class="rate-card"
 							class:rate-selected={selectedRate?.serviceCode === rate.serviceCode}
-							onclick={() => selectedRate = rate}
+							onclick={() => (selectedRate = rate)}
 						>
 							<div class="rate-header">
 								<span class="rate-name">{rate.serviceName}</span>
-								<span class="rate-price">${rate.priceDetails.total.toFixed(2)} <span class="rate-currency">USD</span></span>
+								<span class="rate-price">
+									${rate.priceDetails.total.toFixed(2)} <span class="rate-currency">USD</span>
+								</span>
 							</div>
 							<div class="rate-details">
 								<span>Transit: {rate.transitDays} days</span>
@@ -576,7 +684,11 @@
 							<ul class="tag-suggestions">
 								{#each tagSuggestions() as suggestion}
 									<li>
-										<button type="button" class="tag-suggestion-btn" onclick={() => addTag(suggestion)}>
+										<button
+											type="button"
+											class="tag-suggestion-btn"
+											onclick={() => addTag(suggestion)}
+										>
 											{suggestion}
 										</button>
 									</li>
@@ -620,7 +732,7 @@
 								<td class="item-name">
 									{item.name}
 									{#if itemSizing[item.id]}
-										<span class="hint"> — {itemSizing[item.id]}</span>
+										<span class="hint">— {itemSizing[item.id]}</span>
 									{/if}
 								</td>
 								<td>{qty}</td>
@@ -634,10 +746,15 @@
 			{#if selectedRate}
 				<div class="summary-section">
 					<h4 class="summary-label">Shipping</h4>
-					<p>{selectedRate.serviceName} — <strong>${selectedRate.priceDetails.total.toFixed(2)}</strong></p>
+					<p>
+						{selectedRate.serviceName} —
+						<strong>${selectedRate.priceDetails.total.toFixed(2)}</strong>
+					</p>
 					<p class="hint">Transit: {selectedRate.transitDays} days</p>
 					{#if packaging}
-						<p class="hint">Package: {packaging.label}{packaging.subjectToChange ? ' (SUBJECT TO CHANGE)' : ''}</p>
+						<p class="hint">
+							Package: {packaging.label}{packaging.subjectToChange ? ' (SUBJECT TO CHANGE)' : ''}
+						</p>
 					{/if}
 				</div>
 			{/if}
@@ -668,7 +785,9 @@
 					</div>
 					<div class="total-row total-final">
 						<span>Total</span>
-						<span>{formatUsd(itemsCostCents() + Math.round(selectedRate.priceDetails.total * 100))}</span>
+						<span>
+							{formatUsd(itemsCostCents() + Math.round(selectedRate.priceDetails.total * 100))}
+						</span>
 					</div>
 				{/if}
 			</div>
@@ -689,7 +808,11 @@
 		<input type="hidden" name="tags" value={tagsArray.join(',')} />
 		<input type="hidden" name="items" value={JSON.stringify(selectedItems())} />
 		{#if selectedRate}
-			<input type="hidden" name="estimatedShippingCents" value={Math.round(selectedRate.priceDetails.total * 100)} />
+			<input
+				type="hidden"
+				name="estimatedShippingCents"
+				value={Math.round(selectedRate.priceDetails.total * 100)}
+			/>
 			<input type="hidden" name="estimatedServiceName" value={selectedRate.serviceName} />
 			<input type="hidden" name="estimatedServiceCode" value={selectedRate.serviceCode} />
 		{/if}
@@ -699,7 +822,11 @@
 			<input type="hidden" name="packagingLengthIn" value={packaging.lengthIn} />
 			<input type="hidden" name="packagingWidthIn" value={packaging.widthIn} />
 			<input type="hidden" name="packagingHeightIn" value={packaging.heightIn} />
-			<input type="hidden" name="packagingSubjectToChange" value={packaging.subjectToChange ? '1' : '0'} />
+			<input
+				type="hidden"
+				name="packagingSubjectToChange"
+				value={packaging.subjectToChange ? '1' : '0'}
+			/>
 		{/if}
 	{/if}
 
@@ -714,7 +841,12 @@
 		{/if}
 		<div class="nav-spacer"></div>
 		{#if step < 5}
-			<button type="button" class="nav-btn nav-next" onclick={nextStep} disabled={!canAdvance(step)}>
+			<button
+				type="button"
+				class="nav-btn nav-next"
+				onclick={nextStep}
+				disabled={!canAdvance(step)}
+			>
 				Next →
 			</button>
 		{:else}

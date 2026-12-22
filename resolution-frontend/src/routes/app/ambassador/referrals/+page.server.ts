@@ -17,35 +17,35 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 
 	const [assignments, links] = await Promise.all([
-		db
-			.select()
-			.from(ambassadorPathway)
-			.where(eq(ambassadorPathway.userId, currentUser.id)),
-		db
-			.select()
-			.from(referralLink)
-			.where(eq(referralLink.ambassadorId, currentUser.id))
+		db.select().from(ambassadorPathway).where(eq(ambassadorPathway.userId, currentUser.id)),
+		db.select().from(referralLink).where(eq(referralLink.ambassadorId, currentUser.id))
 	]);
 
 	if (assignments.length === 0 && !currentUser.isAdmin) {
 		throw error(403, 'You are not an ambassador');
 	}
 
-	const signupRows = links.length > 0
-		? await db
-			.select({
-				referralLinkId: referralSignup.referralLinkId,
-				id: referralSignup.id,
-				createdAt: referralSignup.createdAt,
-				userId: user.id,
-				firstName: user.firstName,
-				lastName: user.lastName,
-				email: user.email
-			})
-			.from(referralSignup)
-			.innerJoin(user, eq(referralSignup.userId, user.id))
-			.where(inArray(referralSignup.referralLinkId, links.map((link) => link.id)))
-		: [];
+	const signupRows =
+		links.length > 0
+			? await db
+					.select({
+						referralLinkId: referralSignup.referralLinkId,
+						id: referralSignup.id,
+						createdAt: referralSignup.createdAt,
+						userId: user.id,
+						firstName: user.firstName,
+						lastName: user.lastName,
+						email: user.email
+					})
+					.from(referralSignup)
+					.innerJoin(user, eq(referralSignup.userId, user.id))
+					.where(
+						inArray(
+							referralSignup.referralLinkId,
+							links.map((link) => link.id)
+						)
+					)
+			: [];
 
 	const signupsByLinkId = new Map<string, Omit<(typeof signupRows)[number], 'referralLinkId'>[]>();
 	for (const row of signupRows) {
@@ -85,7 +85,9 @@ export const actions: Actions = {
 		let code: string;
 		if (customSlug) {
 			if (!/^[a-zA-Z0-9_-]{3,32}$/.test(customSlug)) {
-				return fail(400, { error: 'Slug must be 3-32 characters, letters, numbers, hyphens, or underscores only' });
+				return fail(400, {
+					error: 'Slug must be 3-32 characters, letters, numbers, hyphens, or underscores only'
+				});
 			}
 			const existing = await db.query.referralLink.findFirst({
 				where: eq(referralLink.code, customSlug)

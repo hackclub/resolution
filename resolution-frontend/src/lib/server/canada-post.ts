@@ -1,14 +1,13 @@
-import { env } from '$env/dynamic/private';
 import xml2js from 'xml2js';
 import { fetchChitChatsRates } from './chit-chats';
 import { resolveStateCode } from './countries';
 import { getCadToUsdRate } from './exchange-rate';
 import { arrayBufferToBase64 } from './utils';
 
-export const INCHES_TO_CM = 2.54;
+const INCHES_TO_CM = 2.54;
 export const GRAMS_TO_KG = 0.001;
 
-export function escapeXml(str: string): string {
+function escapeXml(str: string): string {
 	return str
 		.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
@@ -31,7 +30,6 @@ function formatHsTariffCode(code: string | null | undefined): string {
 	return formatted;
 }
 
-
 export function inchesToCm(inches: number): number {
 	return Math.round(inches * INCHES_TO_CM * 10) / 10;
 }
@@ -42,7 +40,7 @@ export function isLettermail(serviceName: string | null): boolean {
 	return lower.includes('lettermail') || lower.includes('bubble packet');
 }
 
-export function buildDestinationXml(country: string, postalCode?: string, stateCode?: string): string {
+function buildDestinationXml(country: string, postalCode?: string, stateCode?: string): string {
 	const normalizedPostal = (postalCode ?? '').replace(/\s/g, '').toUpperCase();
 	if (country === 'CA') {
 		return `<domestic>
@@ -61,7 +59,7 @@ export function buildDestinationXml(country: string, postalCode?: string, stateC
 	}
 }
 
-export function buildRateRequestXml(params: {
+function buildRateRequestXml(params: {
 	originPostal: string;
 	country: string;
 	postalCode?: string;
@@ -73,8 +71,8 @@ export function buildRateRequestXml(params: {
 	const { originPostal, country, postalCode, weightKg, lengthCm, widthCm, heightCm } = params;
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <mailing-scenario xmlns="http://www.canadapost.ca/ws/ship/rate-v4">
-  <customer-number>${escapeXml(env.CP_CUSTOMER_NUMBER ?? '')}</customer-number>
-  ${env.CP_CONTRACT_ID ? `<contract-id>${escapeXml(env.CP_CONTRACT_ID)}</contract-id>` : ''}
+  <customer-number>${escapeXml(process.env.CP_CUSTOMER_NUMBER ?? '')}</customer-number>
+  ${process.env.CP_CONTRACT_ID ? `<contract-id>${escapeXml(process.env.CP_CONTRACT_ID)}</contract-id>` : ''}
   <parcel-characteristics>
     <weight>${Math.round(weightKg * 100) / 100}</weight>
     <dimensions>
@@ -90,7 +88,7 @@ export function buildRateRequestXml(params: {
 </mailing-scenario>`;
 }
 
-export function buildCreateShipmentXml(params: {
+function buildCreateShipmentXml(params: {
 	order: any;
 	weightKg: number;
 	lengthCm: number;
@@ -99,20 +97,23 @@ export function buildCreateShipmentXml(params: {
 	serviceCode: string;
 }): string {
 	const { order, weightKg, lengthCm, widthCm, heightCm, serviceCode } = params;
-	const originPostal = escapeXml((env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, '').toUpperCase());
-	const customerNumber = env.CP_CUSTOMER_NUMBER;
-	const contractId = env.CP_CONTRACT_ID;
+	const originPostal = escapeXml(
+		(process.env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, '').toUpperCase()
+	);
+	const customerNumber = process.env.CP_CUSTOMER_NUMBER;
+	const contractId = process.env.CP_CONTRACT_ID;
 
 	let customsXml = '';
 	if (order.country !== 'CA') {
 		const items = (order.items || []).filter((oi: any) => oi.warehouseItem);
 		let skuLines: string;
 		if (items.length > 0) {
-			skuLines = items.map((oi: any) => {
-				const item = oi.warehouseItem;
-				const unitWeightKg = Math.round(item.weightGrams * GRAMS_TO_KG * 1000) / 1000;
-				const valuePerUnit = Math.round(item.costCents) / 100;
-				return `<item>
+			skuLines = items
+				.map((oi: any) => {
+					const item = oi.warehouseItem;
+					const unitWeightKg = Math.round(item.weightGrams * GRAMS_TO_KG * 1000) / 1000;
+					const valuePerUnit = Math.round(item.costCents) / 100;
+					return `<item>
 				<customs-number-of-units>${oi.quantity}</customs-number-of-units>
 				<customs-description>${escapeXml(item.name.substring(0, 45))}</customs-description>
 				<sku>${escapeXml((item.sku || '').substring(0, 15))}</sku>
@@ -121,7 +122,8 @@ export function buildCreateShipmentXml(params: {
 				<customs-value-per-unit>${valuePerUnit.toFixed(2)}</customs-value-per-unit>
 				<country-of-origin>CA</country-of-origin>
 			</item>`;
-			}).join('\n');
+				})
+				.join('\n');
 		} else {
 			skuLines = `<item>
 				<customs-number-of-units>1</customs-number-of-units>
@@ -143,35 +145,39 @@ export function buildCreateShipmentXml(params: {
 	const deliverySpecXml = `<delivery-spec>
 		<service-code>${escapeXml(serviceCode)}</service-code>
 		<sender>
-			<name>${escapeXml(env.CP_SENDER_NAME || 'Hack Club')}</name>
-			<company>${escapeXml(env.CP_SENDER_NAME || 'Hack Club')}</company>
-			<contact-phone>${escapeXml(env.CP_SENDER_PHONE || '000-000-0000')}</contact-phone>
+			<name>${escapeXml(process.env.CP_SENDER_NAME || 'Hack Club')}</name>
+			<company>${escapeXml(process.env.CP_SENDER_NAME || 'Hack Club')}</company>
+			<contact-phone>${escapeXml(process.env.CP_SENDER_PHONE || '000-000-0000')}</contact-phone>
 			<address-details>
-				<address-line-1>${escapeXml(env.CP_SENDER_ADDRESS || '')}</address-line-1>
-				${env.CP_SENDER_ADDRESS_2 ? `<address-line-2>${escapeXml(env.CP_SENDER_ADDRESS_2)}</address-line-2>` : ''}
-				<city>${escapeXml(env.CP_SENDER_CITY || '')}</city>
-				<prov-state>${escapeXml(env.CP_SENDER_PROVINCE || '')}</prov-state>
+				<address-line-1>${escapeXml(process.env.CP_SENDER_ADDRESS || '')}</address-line-1>
+				${process.env.CP_SENDER_ADDRESS_2 ? `<address-line-2>${escapeXml(process.env.CP_SENDER_ADDRESS_2)}</address-line-2>` : ''}
+				<city>${escapeXml(process.env.CP_SENDER_CITY || '')}</city>
+				<prov-state>${escapeXml(process.env.CP_SENDER_PROVINCE || '')}</prov-state>
 				${contractId ? '<country-code>CA</country-code>' : ''}
 				<postal-zip-code>${originPostal}</postal-zip-code>
 			</address-details>
 		</sender>
 		<destination>
 			<name>${escapeXml(`${order.firstName} ${order.lastName}`.substring(0, 44))}</name>
-			<client-voice-number>${escapeXml((order.phone || env.CP_SENDER_PHONE || '000-000-0000').substring(0, 25))}</client-voice-number>
+			<client-voice-number>${escapeXml((order.phone || process.env.CP_SENDER_PHONE || '000-000-0000').substring(0, 25))}</client-voice-number>
 			<address-details>
 				<address-line-1>${escapeXml((order.addressLine1 || '').substring(0, 44))}</address-line-1>
-				${(order.addressLine2 || order.addressLine1?.length > 44) ? `<address-line-2>${escapeXml((order.addressLine2 || order.addressLine1?.substring(44) || '').substring(0, 44))}</address-line-2>` : ''}
+				${order.addressLine2 || order.addressLine1?.length > 44 ? `<address-line-2>${escapeXml((order.addressLine2 || order.addressLine1?.substring(44) || '').substring(0, 44))}</address-line-2>` : ''}
 				<city>${escapeXml((order.city || '').substring(0, 40))}</city>
 				<prov-state>${escapeXml(resolveStateCode(order.stateProvince || '').substring(0, 20))}</prov-state>
 				<country-code>${escapeXml(order.country)}</country-code>
 				<postal-zip-code>${escapeXml((order.postalCode ?? '').replace(/\s/g, '').toUpperCase())}</postal-zip-code>
 			</address-details>
 		</destination>
-		${order.country !== 'CA' ? `<options>
+		${
+			order.country !== 'CA'
+				? `<options>
 			<option>
 				<option-code>RTS</option-code>
 			</option>
-		</options>` : ''}
+		</options>`
+				: ''
+		}
 		<parcel-characteristics>
 			<weight>${Math.max(0.01, Math.round(weightKg * 1000) / 1000)}</weight>
 			<dimensions>
@@ -188,11 +194,15 @@ export function buildCreateShipmentXml(params: {
 			<show-packing-instructions>false</show-packing-instructions>
 		</preferences>
 		${customsXml}
-		${contractId ? `<settlement-info>
+		${
+			contractId
+				? `<settlement-info>
 			<paid-by-customer>${customerNumber}</paid-by-customer>
 			<contract-id>${contractId}</contract-id>
 			<intended-method-of-payment>Account</intended-method-of-payment>
-		</settlement-info>` : ''}
+		</settlement-info>`
+				: ''
+		}
 	</delivery-spec>`;
 
 	if (contractId) {
@@ -226,8 +236,10 @@ export function getServiceCode(serviceName: string): string {
 	if (lower.includes('small packet') && lower.includes('air')) return 'INT.SP.AIR';
 	if (lower.includes('tracked packet') && lower.includes('usa')) return 'USA.TP';
 	if (lower.includes('tracked packet')) return 'INT.TP';
-	if (lower.includes('international') && lower.includes('parcel') && lower.includes('surface')) return 'INT.IP.SURF';
-	if (lower.includes('international') && lower.includes('parcel') && lower.includes('air')) return 'INT.IP';
+	if (lower.includes('international') && lower.includes('parcel') && lower.includes('surface'))
+		return 'INT.IP.SURF';
+	if (lower.includes('international') && lower.includes('parcel') && lower.includes('air'))
+		return 'INT.IP';
 	if (lower.includes('surface') && lower.includes('international')) return 'INT.SP.SURF';
 	if (lower.includes('air') && lower.includes('international')) return 'INT.SP.AIR';
 	if (lower.includes('u.s.') || lower.includes('usa')) return 'USA.TP';
@@ -311,7 +323,7 @@ export function getLetterMailOptions(
 		} else {
 			if (weightGrams <= 100) price = 8.08;
 			else if (weightGrams <= 200) price = 13.38;
-			else price = 25.80;
+			else price = 25.8;
 		}
 
 		options.push({
@@ -328,18 +340,21 @@ export function getLetterMailOptions(
 	return options;
 }
 
-export function getCanadaPostConfig(): { baseUrl: string; authHeader: string; customerNumber: string } {
-	const username = env.CP_API_USERNAME;
-	const password = env.CP_API_PASSWORD;
-	const customerNumber = env.CP_CUSTOMER_NUMBER;
+function getCanadaPostConfig(): { baseUrl: string; authHeader: string; customerNumber: string } {
+	const username = process.env.CP_API_USERNAME;
+	const password = process.env.CP_API_PASSWORD;
+	const customerNumber = process.env.CP_CUSTOMER_NUMBER;
 
 	if (!username || !password || !customerNumber) {
-		throw new Error('Canada Post API not configured (CP_API_USERNAME, CP_API_PASSWORD, CP_CUSTOMER_NUMBER required)');
+		throw new Error(
+			'Canada Post API not configured (CP_API_USERNAME, CP_API_PASSWORD, CP_CUSTOMER_NUMBER required)'
+		);
 	}
 
-	const baseUrl = env.CP_ENVIRONMENT === 'production'
-		? 'https://soa-gw.canadapost.ca'
-		: 'https://ct.soa-gw.canadapost.ca';
+	const baseUrl =
+		process.env.CP_ENVIRONMENT === 'production'
+			? 'https://soa-gw.canadapost.ca'
+			: 'https://ct.soa-gw.canadapost.ca';
 
 	const authHeader = `Basic ${btoa(`${username}:${password}`)}`;
 
@@ -379,7 +394,7 @@ export async function fetchRates(params: {
 	heightCm: number;
 }): Promise<RateOption[]> {
 	const { baseUrl, authHeader } = getCanadaPostConfig();
-	const originPostal = env.CP_ORIGIN_POSTAL_CODE;
+	const originPostal = process.env.CP_ORIGIN_POSTAL_CODE;
 	if (!originPostal) {
 		throw new Error('CP_ORIGIN_POSTAL_CODE is required');
 	}
@@ -417,7 +432,9 @@ export async function fetchRates(params: {
 	const cadToUsd = await getCadToUsdRate();
 	const handlingFee = 2.0;
 
-	const priceQuotes = result['price-quotes'] as { 'price-quote'?: PriceQuote | PriceQuote[] } | undefined;
+	const priceQuotes = result['price-quotes'] as
+		| { 'price-quote'?: PriceQuote | PriceQuote[] }
+		| undefined;
 	if (!priceQuotes?.['price-quote']) return [];
 
 	let quotes = priceQuotes['price-quote'];
@@ -447,7 +464,6 @@ export async function fetchRates(params: {
 	});
 }
 
-
 export async function createShipment(params: {
 	order: any;
 	weightKg: number;
@@ -460,7 +476,7 @@ export async function createShipment(params: {
 
 	const shipmentXml = buildCreateShipmentXml(params);
 
-	const contractId = env.CP_CONTRACT_ID;
+	const contractId = process.env.CP_CONTRACT_ID;
 	const cpEndpoint = contractId
 		? `${baseUrl}/rs/${customerNumber}/${customerNumber}/shipment`
 		: `${baseUrl}/rs/${customerNumber}/ncshipment`;
@@ -469,11 +485,17 @@ export async function createShipment(params: {
 	const cpRes = await fetch(cpEndpoint, {
 		method: 'POST',
 		headers: {
-			'Content-Type': contractId ? 'application/vnd.cpc.shipment-v8+xml' : 'application/vnd.cpc.ncshipment-v4+xml',
-			Accept: contractId ? 'application/vnd.cpc.shipment-v8+xml' : 'application/vnd.cpc.ncshipment-v4+xml',
+			'Content-Type': contractId
+				? 'application/vnd.cpc.shipment-v8+xml'
+				: 'application/vnd.cpc.ncshipment-v4+xml',
+			Accept: contractId
+				? 'application/vnd.cpc.shipment-v8+xml'
+				: 'application/vnd.cpc.ncshipment-v4+xml',
 			Authorization: authHeader,
 			'Accept-language': 'en-CA',
-			...(params.order.country === 'US' && env.ZONOS_ACCOUNT_KEY ? { 'X-CPC-Zonos-Key': env.ZONOS_ACCOUNT_KEY } : {})
+			...(params.order.country === 'US' && process.env.ZONOS_ACCOUNT_KEY
+				? { 'X-CPC-Zonos-Key': process.env.ZONOS_ACCOUNT_KEY }
+				: {})
 		},
 		body: shipmentXml
 	});
@@ -522,15 +544,21 @@ export interface ZonosDutyResult {
 }
 
 export async function calculateZonosDuties(params: {
-	items: Array<{ hsCode: string; valueCadCents: number; quantity: number; sku: string; description: string }>;
+	items: Array<{
+		hsCode: string;
+		valueCadCents: number;
+		quantity: number;
+		sku: string;
+		description: string;
+	}>;
 	shippingCostCad: number;
 	destinationAddress: { city: string; state: string; postalCode: string; country: string };
 	serviceLevelCode?: string;
 }): Promise<ZonosDutyResult | null> {
-	const credentialToken = env.ZONOS_CREDENTIAL_TOKEN;
+	const credentialToken = process.env.ZONOS_CREDENTIAL_TOKEN;
 	if (!credentialToken) return null;
 
-	const originPostal = (env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, '').toUpperCase();
+	const originPostal = (process.env.CP_ORIGIN_POSTAL_CODE || '').replace(/\s/g, '').toUpperCase();
 
 	const parties = [
 		{
@@ -641,8 +669,13 @@ export async function fetchCheapestRate(params: {
 	heightIn: number;
 	packageType: string;
 }): Promise<{ serviceName: string; shippingCostUsd: number } | null> {
-	const originPostal = env.CP_ORIGIN_POSTAL_CODE;
-	if (!originPostal || !env.CP_API_USERNAME || !env.CP_API_PASSWORD || !env.CP_CUSTOMER_NUMBER) {
+	const originPostal = process.env.CP_ORIGIN_POSTAL_CODE;
+	if (
+		!originPostal ||
+		!process.env.CP_API_USERNAME ||
+		!process.env.CP_API_PASSWORD ||
+		!process.env.CP_CUSTOMER_NUMBER
+	) {
 		return null;
 	}
 
@@ -652,20 +685,35 @@ export async function fetchCheapestRate(params: {
 	if (params.packageType === 'flat' || params.packageType === 'envelope') {
 		const l = Math.max(params.lengthIn, params.widthIn);
 		const w = Math.min(params.lengthIn, params.widthIn);
-		if (l <= 6 && w <= 4) { effectiveLength = 6; effectiveWidth = 4; }
-		else if (l <= 9 && w <= 6) { effectiveLength = 9; effectiveWidth = 6; }
-		else { effectiveLength = l; effectiveWidth = w; effectivePackageType = 'box'; }
+		if (l <= 6 && w <= 4) {
+			effectiveLength = 6;
+			effectiveWidth = 4;
+		} else if (l <= 9 && w <= 6) {
+			effectiveLength = 9;
+			effectiveWidth = 6;
+		} else {
+			effectiveLength = l;
+			effectiveWidth = w;
+			effectivePackageType = 'box';
+		}
 	}
 
 	const lengthCm = inchesToCm(effectiveLength);
 	const widthCm = inchesToCm(effectiveWidth);
-	const heightCm = effectivePackageType === 'box'
-		? inchesToCm(params.packageType === 'box' ? params.heightIn : 0.5)
-		: 0.5;
+	const heightCm =
+		effectivePackageType === 'box'
+			? inchesToCm(params.packageType === 'box' ? params.heightIn : 0.5)
+			: 0.5;
 
 	const allOptions: Array<{ serviceName: string; total: number }> = [];
 
-	const lettermailOpts = getLetterMailOptions(params.weightGrams, lengthCm, widthCm, heightCm, params.country);
+	const lettermailOpts = getLetterMailOptions(
+		params.weightGrams,
+		lengthCm,
+		widthCm,
+		heightCm,
+		params.country
+	);
 	for (const opt of lettermailOpts) {
 		allOptions.push({ serviceName: opt.serviceName, total: opt.priceDetails.total });
 	}
@@ -687,7 +735,7 @@ export async function fetchCheapestRate(params: {
 	}
 
 	try {
-		if (env.CHITCHATS_ACCESS_TOKEN && env.CHITCHATS_CLIENT_ID) {
+		if (process.env.CHITCHATS_ACCESS_TOKEN && process.env.CHITCHATS_CLIENT_ID) {
 			const chitChatsRates = await fetchChitChatsRates({
 				country: params.country,
 				postalCode: params.postalCode,
@@ -699,7 +747,7 @@ export async function fetchCheapestRate(params: {
 				lengthIn: effectiveLength,
 				widthIn: effectiveWidth,
 				heightIn: params.packageType === 'box' ? params.heightIn : 0.5,
-				valueCad: 1.00
+				valueCad: 1.0
 			});
 			for (const rate of chitChatsRates) {
 				allOptions.push({ serviceName: rate.serviceName, total: rate.priceDetails.total });

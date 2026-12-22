@@ -3,10 +3,16 @@ import { db } from '$lib/server/db';
 import { ambassadorPathway, pathwayWeekContent } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { error, fail } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
 
-const validPathways = ['PYTHON', 'RUST', 'GAME_DEV', 'HARDWARE', 'DESIGN', 'GENERAL_CODING'] as const;
-type Pathway = typeof validPathways[number];
+const validPathways = [
+	'PYTHON',
+	'RUST',
+	'GAME_DEV',
+	'HARDWARE',
+	'DESIGN',
+	'GENERAL_CODING'
+] as const;
+type Pathway = (typeof validPathways)[number];
 const ALLOWED_PRIZE_IMAGE_HOSTS = new Set(['cdn.hackclub.com', 'user-cdn.hackclub-assets.com']);
 
 function detectImageMimeType(bytes: Uint8Array): string | null {
@@ -48,7 +54,8 @@ function detectImageMimeType(bytes: Uint8Array): string | null {
 
 	if (bytes.length >= 12) {
 		const isRiff = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
-		const isWebp = bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+		const isWebp =
+			bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
 		if (isRiff && isWebp) return 'image/webp';
 	}
 
@@ -106,7 +113,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		db
 			.select()
 			.from(pathwayWeekContent)
-			.where(and(eq(pathwayWeekContent.pathway, pathwayId), eq(pathwayWeekContent.weekNumber, weekNumber)))
+			.where(
+				and(
+					eq(pathwayWeekContent.pathway, pathwayId),
+					eq(pathwayWeekContent.weekNumber, weekNumber)
+				)
+			)
 			.limit(1)
 	]);
 
@@ -136,7 +148,9 @@ export const actions: Actions = {
 		const assignment = await db
 			.select()
 			.from(ambassadorPathway)
-			.where(and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId)))
+			.where(
+				and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId))
+			)
 			.limit(1);
 
 		if (assignment.length === 0 && !locals.user.isAdmin) {
@@ -168,7 +182,7 @@ export const actions: Actions = {
 		const normalizedFile = new File([fileBytes], file.name, { type: detectedMimeType });
 		upstreamForm.append('file', normalizedFile, normalizedFile.name);
 
-		const cdnApiKey = env.HACK_CLUB_CDN_API_KEY;
+		const cdnApiKey = process.env.HACK_CLUB_CDN_API_KEY;
 		if (!cdnApiKey) {
 			return fail(500, { error: 'Server is missing HACK_CLUB_CDN_API_KEY' });
 		}
@@ -216,7 +230,9 @@ export const actions: Actions = {
 		const assignment = await db
 			.select()
 			.from(ambassadorPathway)
-			.where(and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId)))
+			.where(
+				and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId))
+			)
 			.limit(1);
 
 		if (assignment.length === 0 && !locals.user.isAdmin) {
@@ -235,7 +251,12 @@ export const actions: Actions = {
 		const existing = await db
 			.select()
 			.from(pathwayWeekContent)
-			.where(and(eq(pathwayWeekContent.pathway, pathwayId), eq(pathwayWeekContent.weekNumber, weekNumber)))
+			.where(
+				and(
+					eq(pathwayWeekContent.pathway, pathwayId),
+					eq(pathwayWeekContent.weekNumber, weekNumber)
+				)
+			)
 			.limit(1);
 
 		if (existing.length > 0) {
@@ -274,7 +295,9 @@ export const actions: Actions = {
 		const assignment = await db
 			.select()
 			.from(ambassadorPathway)
-			.where(and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId)))
+			.where(
+				and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId))
+			)
 			.limit(1);
 
 		if (assignment.length === 0 && !locals.user.isAdmin) {
@@ -284,7 +307,12 @@ export const actions: Actions = {
 		const existing = await db
 			.select()
 			.from(pathwayWeekContent)
-			.where(and(eq(pathwayWeekContent.pathway, pathwayId), eq(pathwayWeekContent.weekNumber, weekNumber)))
+			.where(
+				and(
+					eq(pathwayWeekContent.pathway, pathwayId),
+					eq(pathwayWeekContent.weekNumber, weekNumber)
+				)
+			)
 			.limit(1);
 
 		if (existing.length === 0) {
@@ -321,7 +349,9 @@ export const actions: Actions = {
 		const assignment = await db
 			.select()
 			.from(ambassadorPathway)
-			.where(and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId)))
+			.where(
+				and(eq(ambassadorPathway.userId, locals.user.id), eq(ambassadorPathway.pathway, pathwayId))
+			)
 			.limit(1);
 
 		if (assignment.length === 0 && !locals.user.isAdmin) {
@@ -331,7 +361,12 @@ export const actions: Actions = {
 		const existing = await db
 			.select()
 			.from(pathwayWeekContent)
-			.where(and(eq(pathwayWeekContent.pathway, pathwayId), eq(pathwayWeekContent.weekNumber, weekNumber)))
+			.where(
+				and(
+					eq(pathwayWeekContent.pathway, pathwayId),
+					eq(pathwayWeekContent.weekNumber, weekNumber)
+				)
+			)
 			.limit(1);
 
 		if (existing.length === 0) {

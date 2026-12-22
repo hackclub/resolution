@@ -72,7 +72,11 @@ export const actions: Actions = {
 			return fail(400, { error: 'Category name is required' });
 		}
 
-		const existing = await db.select({ id: warehouseCategory.id }).from(warehouseCategory).where(eq(warehouseCategory.id, id)).limit(1);
+		const existing = await db
+			.select({ id: warehouseCategory.id })
+			.from(warehouseCategory)
+			.where(eq(warehouseCategory.id, id))
+			.limit(1);
 		if (existing.length === 0) {
 			return fail(404, { error: 'Category not found' });
 		}
@@ -97,7 +101,11 @@ export const actions: Actions = {
 			return fail(400, { error: 'Category ID is required' });
 		}
 
-		const existing = await db.select({ id: warehouseCategory.id }).from(warehouseCategory).where(eq(warehouseCategory.id, id)).limit(1);
+		const existing = await db
+			.select({ id: warehouseCategory.id })
+			.from(warehouseCategory)
+			.where(eq(warehouseCategory.id, id))
+			.limit(1);
 		if (existing.length === 0) {
 			return fail(404, { error: 'Category not found' });
 		}
@@ -148,7 +156,11 @@ export const actions: Actions = {
 			return fail(400, { error: 'Item ID is required' });
 		}
 
-		const existing = await db.select({ id: warehouseItem.id }).from(warehouseItem).where(eq(warehouseItem.id, id)).limit(1);
+		const existing = await db
+			.select({ id: warehouseItem.id })
+			.from(warehouseItem)
+			.where(eq(warehouseItem.id, id))
+			.limit(1);
 		if (existing.length === 0) {
 			return fail(404, { error: 'Item not found' });
 		}
@@ -195,7 +207,11 @@ export const actions: Actions = {
 			return fail(400, { error: 'Item ID is required' });
 		}
 
-		const existing = await db.select({ id: warehouseItem.id }).from(warehouseItem).where(eq(warehouseItem.id, id)).limit(1);
+		const existing = await db
+			.select({ id: warehouseItem.id })
+			.from(warehouseItem)
+			.where(eq(warehouseItem.id, id))
+			.limit(1);
 		if (existing.length === 0) {
 			return fail(404, { error: 'Item not found' });
 		}

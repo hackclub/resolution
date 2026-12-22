@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	]);
 
 	return {
-		assignments: assignments.map(a => a.pathway),
+		assignments: assignments.map((a) => a.pathway),
 		isAdmin: user.isAdmin,
 		isAmbassador: ambassadorRows.length > 0,
 		totalWeeks: activeSeason?.totalWeeks ?? 8

@@ -84,7 +84,9 @@ describe('updateShipStatusSchema', () => {
 	});
 
 	it('rejects invalid status', () => {
-		expect(updateShipStatusSchema.safeParse({ shipId: 's1', status: 'INVALID' }).success).toBe(false);
+		expect(updateShipStatusSchema.safeParse({ shipId: 's1', status: 'INVALID' }).success).toBe(
+			false
+		);
 	});
 });
 
@@ -161,7 +163,7 @@ describe('shippingRateSchema', () => {
 	});
 
 	it('allows optional postalCode', () => {
-		const { postalCode, ...noPostal } = validInput;
+		const { postalCode: _postalCode, ...noPostal } = validInput;
 		expect(shippingRateSchema.safeParse(noPostal).success).toBe(true);
 	});
 });
@@ -205,11 +207,15 @@ describe('projectSubmissionSchema', () => {
 	});
 
 	it('rejects email with leading/trailing spaces', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, email: '  jane@example.com  ' }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, email: '  jane@example.com  ' }).success
+		).toBe(false);
 	});
 
 	it('rejects invalid email', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, email: 'not-an-email' }).success).toBe(false);
+		expect(projectSubmissionSchema.safeParse({ ...valid, email: 'not-an-email' }).success).toBe(
+			false
+		);
 	});
 
 	it('rejects email exceeding 254 chars', () => {
@@ -220,23 +226,36 @@ describe('projectSubmissionSchema', () => {
 
 	// URL validation
 	it('rejects invalid codeUrl', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, codeUrl: 'not-a-url' }).success).toBe(false);
+		expect(projectSubmissionSchema.safeParse({ ...valid, codeUrl: 'not-a-url' }).success).toBe(
+			false
+		);
 	});
 
 	it('rejects invalid playableUrl', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, playableUrl: 'not-a-url' }).success).toBe(false);
+		expect(projectSubmissionSchema.safeParse({ ...valid, playableUrl: 'not-a-url' }).success).toBe(
+			false
+		);
 	});
 
 	it('rejects javascript: protocol in codeUrl', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, codeUrl: 'javascript:alert(1)' }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, codeUrl: 'javascript:alert(1)' }).success
+		).toBe(false);
 	});
 
 	it('rejects javascript: protocol in playableUrl', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, playableUrl: 'javascript:alert(1)' }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, playableUrl: 'javascript:alert(1)' }).success
+		).toBe(false);
 	});
 
 	it('rejects data: protocol in codeUrl', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, codeUrl: 'data:text/html,<script>alert(1)</script>' }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({
+				...valid,
+				codeUrl: 'data:text/html,<script>alert(1)</script>'
+			}).success
+		).toBe(false);
 	});
 
 	it('rejects codeUrl exceeding 2000 chars', () => {
@@ -246,20 +265,28 @@ describe('projectSubmissionSchema', () => {
 
 	it('rejects playableUrl exceeding 2000 chars', () => {
 		const longUrl = 'https://example.com/' + 'a'.repeat(2000);
-		expect(projectSubmissionSchema.safeParse({ ...valid, playableUrl: longUrl }).success).toBe(false);
+		expect(projectSubmissionSchema.safeParse({ ...valid, playableUrl: longUrl }).success).toBe(
+			false
+		);
 	});
 
 	// Birthday date format
 	it('accepts valid YYYY-MM-DD birthday', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, birthday: '2000-01-31' }).success).toBe(true);
+		expect(projectSubmissionSchema.safeParse({ ...valid, birthday: '2000-01-31' }).success).toBe(
+			true
+		);
 	});
 
 	it('rejects birthday in wrong format (MM/DD/YYYY)', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, birthday: '06/15/2005' }).success).toBe(false);
+		expect(projectSubmissionSchema.safeParse({ ...valid, birthday: '06/15/2005' }).success).toBe(
+			false
+		);
 	});
 
 	it('rejects birthday in wrong format (DD-MM-YYYY)', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, birthday: '15-06-2005' }).success).toBe(false);
+		expect(projectSubmissionSchema.safeParse({ ...valid, birthday: '15-06-2005' }).success).toBe(
+			false
+		);
 	});
 
 	it('rejects empty birthday', () => {
@@ -303,28 +330,40 @@ describe('projectSubmissionSchema', () => {
 
 	// Max length boundaries
 	it('rejects firstName exceeding 100 chars', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, firstName: 'a'.repeat(101) }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, firstName: 'a'.repeat(101) }).success
+		).toBe(false);
 	});
 
 	it('rejects description exceeding 2000 chars', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, description: 'a'.repeat(2001) }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, description: 'a'.repeat(2001) }).success
+		).toBe(false);
 	});
 
 	it('rejects howDidYouHear exceeding 500 chars', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, howDidYouHear: 'a'.repeat(501) }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, howDidYouHear: 'a'.repeat(501) }).success
+		).toBe(false);
 	});
 
 	it('rejects doingWell exceeding 1000 chars', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, doingWell: 'a'.repeat(1001) }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, doingWell: 'a'.repeat(1001) }).success
+		).toBe(false);
 	});
 
 	it('rejects zipPostalCode exceeding 20 chars', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, zipPostalCode: 'a'.repeat(21) }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, zipPostalCode: 'a'.repeat(21) }).success
+		).toBe(false);
 	});
 
 	// Optional addressLine2
 	it('defaults addressLine2 to empty string when omitted', () => {
-		const { addressLine2, ...withoutLine2 } = valid as typeof valid & { addressLine2?: string };
+		const { addressLine2: _addressLine2, ...withoutLine2 } = valid as typeof valid & {
+			addressLine2?: string;
+		};
 		const result = projectSubmissionSchema.safeParse(withoutLine2);
 		expect(result.success).toBe(true);
 		if (result.success) {
@@ -338,6 +377,8 @@ describe('projectSubmissionSchema', () => {
 	});
 
 	it('rejects addressLine2 exceeding 200 chars', () => {
-		expect(projectSubmissionSchema.safeParse({ ...valid, addressLine2: 'a'.repeat(201) }).success).toBe(false);
+		expect(
+			projectSubmissionSchema.safeParse({ ...valid, addressLine2: 'a'.repeat(201) }).success
+		).toBe(false);
 	});
 });

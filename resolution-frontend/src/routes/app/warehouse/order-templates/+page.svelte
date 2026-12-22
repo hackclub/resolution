@@ -16,9 +16,7 @@
 		const q = searchQuery.trim().toLowerCase();
 		if (!q) return [];
 		return data.items.filter(
-			(item) =>
-				item.name.toLowerCase().includes(q) ||
-				item.sku.toLowerCase().includes(q)
+			(item) => item.name.toLowerCase().includes(q) || item.sku.toLowerCase().includes(q)
 		);
 	});
 
@@ -50,9 +48,7 @@
 		showCreateForm = false;
 	}
 
-	let userTemplates = $derived(
-		data.templates.filter((t: any) => t.createdById === data.userId)
-	);
+	let userTemplates = $derived(data.templates.filter((t: any) => t.createdById === data.userId));
 
 	let publicTemplates = $derived(
 		data.templates.filter((t: any) => t.isPublic && t.createdById !== data.userId)
@@ -60,11 +56,7 @@
 </script>
 
 <div class="page-actions">
-	<button
-		type="button"
-		class="create-btn"
-		onclick={() => showCreateForm = !showCreateForm}
-	>
+	<button type="button" class="create-btn" onclick={() => (showCreateForm = !showCreateForm)}>
 		{showCreateForm ? '✕ Cancel' : '+ Create Template'}
 	</button>
 </div>
@@ -142,15 +134,22 @@
 											class="qty-input"
 											min="1"
 											value={qty}
-											oninput={(e) => { itemQuantities[item.id] = parseInt((e.target as HTMLInputElement).value) || 0; }}
+											oninput={(e) => {
+												itemQuantities[item.id] =
+													parseInt((e.target as HTMLInputElement).value) || 0;
+											}}
 										/>
 									</td>
 									<td>
 										<button
 											type="button"
 											class="remove-btn"
-											onclick={() => { itemQuantities[item.id] = 0; }}
-										>✕</button>
+											onclick={() => {
+												itemQuantities[item.id] = 0;
+											}}
+										>
+											✕
+										</button>
 									</td>
 								</tr>
 							{/each}
@@ -165,7 +164,11 @@
 			<input type="hidden" name="items" value={JSON.stringify(selectedItems())} />
 
 			<div class="form-actions">
-				<button type="submit" class="submit-btn" disabled={!templateName.trim() || addedItems().length === 0}>
+				<button
+					type="submit"
+					class="submit-btn"
+					disabled={!templateName.trim() || addedItems().length === 0}
+				>
 					Create Template
 				</button>
 			</div>
@@ -197,7 +200,14 @@
 					</ul>
 					<div class="template-footer">
 						<span class="hint">{new Date(template.createdAt).toLocaleDateString()}</span>
-						<form method="POST" action="?/deleteTemplate" onsubmit={(e) => { if (!confirm('Are you sure you want to delete this template?')) e.preventDefault(); }} use:enhance>
+						<form
+							method="POST"
+							action="?/deleteTemplate"
+							onsubmit={(e) => {
+								if (!confirm('Are you sure you want to delete this template?')) e.preventDefault();
+							}}
+							use:enhance
+						>
 							<input type="hidden" name="templateId" value={template.id} />
 							<button type="submit" class="delete-btn">Delete</button>
 						</form>
@@ -220,7 +230,12 @@
 						<h4 class="template-name">{template.name}</h4>
 						<span class="public-badge">Public</span>
 					</div>
-					<p class="template-author hint">by {template.createdBy.firstName ? `${template.createdBy.firstName} ${template.createdBy.lastName || ''}`.trim() : template.createdBy.email}</p>
+					<p class="template-author hint">
+						by
+						{template.createdBy.firstName
+							? `${template.createdBy.firstName} ${template.createdBy.lastName || ''}`.trim()
+							: template.createdBy.email}
+					</p>
 					<ul class="template-items">
 						{#each template.items as ti}
 							<li>
@@ -232,7 +247,15 @@
 					<div class="template-footer">
 						<span class="hint">{new Date(template.createdAt).toLocaleDateString()}</span>
 						{#if data.isAdmin}
-							<form method="POST" action="?/deleteTemplate" onsubmit={(e) => { if (!confirm('Are you sure you want to delete this template?')) e.preventDefault(); }} use:enhance>
+							<form
+								method="POST"
+								action="?/deleteTemplate"
+								onsubmit={(e) => {
+									if (!confirm('Are you sure you want to delete this template?'))
+										e.preventDefault();
+								}}
+								use:enhance
+							>
 								<input type="hidden" name="templateId" value={template.id} />
 								<button type="submit" class="delete-btn">Delete</button>
 							</form>

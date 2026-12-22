@@ -35,9 +35,7 @@
 
 		<article class="content-wrapper">
 			<header>
-				<div class="week-badge" style="background: #{pathway.color}">
-					Week {weekNumber}
-				</div>
+				<div class="week-badge" style="background: #{pathway.color}">Week {weekNumber}</div>
 				<h1>{title}</h1>
 			</header>
 
@@ -48,7 +46,7 @@
 			{#if footer}
 				{@render footer()}
 			{/if}
-			</article>
+		</article>
 	</div>
 </PlatformBackground>
 

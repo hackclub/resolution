@@ -141,7 +141,10 @@
 			<div class="success-card">
 				<h1>Project Shipped!</h1>
 				<p>Your project has been submitted successfully. Nice work!</p>
-				<a href="/app/pathway/{data.pathwayId.toLowerCase()}/week/{data.weekNumber}" class="back-btn">
+				<a
+					href="/app/pathway/{data.pathwayId.toLowerCase()}/week/{data.weekNumber}"
+					class="back-btn"
+				>
 					Back to Week {data.weekNumber}
 				</a>
 			</div>
@@ -161,35 +164,79 @@
 
 						<div class="form-group">
 							<label for="description">Tell us about your project</label>
-							<textarea id="description" bind:value={description} required maxlength="2000" rows="3" placeholder="What did you build? What does it do?"></textarea>
+							<textarea
+								id="description"
+								bind:value={description}
+								required
+								maxlength="2000"
+								rows="3"
+								placeholder="What did you build? What does it do?"
+							></textarea>
 						</div>
 
 						<div class="form-row">
 							<div class="form-group">
 								<label for="codeUrl">Link to your code</label>
-								<input type="url" id="codeUrl" bind:value={codeUrl} required placeholder="https://github.com/username/repo" pattern="https://github\.com/.+/.+" title="Must be a GitHub link (https://github.com/username/repo)" />
+								<input
+									type="url"
+									id="codeUrl"
+									bind:value={codeUrl}
+									required
+									placeholder="https://github.com/username/repo"
+									pattern="https://github\.com/.+/.+"
+									title="Must be a GitHub link (https://github.com/username/repo)"
+								/>
 							</div>
 							<div class="form-group">
 								<label for="playableUrl">Link to try it out</label>
-								<input type="url" id="playableUrl" bind:value={playableUrl} required placeholder="https://..." />
+								<input
+									type="url"
+									id="playableUrl"
+									bind:value={playableUrl}
+									required
+									placeholder="https://..."
+								/>
 							</div>
 						</div>
 
 						<div class="form-group">
 							<label for="hackatimeProject">Hackatime Project Name</label>
-							<input type="text" id="hackatimeProject" bind:value={hackatimeProject} required maxlength="200" placeholder="my-cool-project" />
+							<input
+								type="text"
+								id="hackatimeProject"
+								bind:value={hackatimeProject}
+								required
+								maxlength="200"
+								placeholder="my-cool-project"
+							/>
 						</div>
 
 						<div class="form-group">
 							<label for="hoursSpent">How many hours did you spend on your project?</label>
-							<p class="section-hint">If you're using hackatime, enter the amount of hours it shows on your project.</p>
-							<input type="number" id="hoursSpent" bind:value={hoursSpent} required min="0" step="any" placeholder="e.g. 12.5" />
+							<p class="section-hint">
+								If you're using hackatime, enter the amount of hours it shows on your project.
+							</p>
+							<input
+								type="number"
+								id="hoursSpent"
+								bind:value={hoursSpent}
+								required
+								min="0"
+								step="any"
+								placeholder="e.g. 12.5"
+							/>
 						</div>
 
 						<div class="form-group">
 							<label for="screenshot">Screenshot of your project</label>
 							<div class="file-upload">
-								<input type="file" id="screenshot" accept="image/png,image/jpeg,image/gif,image/webp" onchange={handleScreenshot} required />
+								<input
+									type="file"
+									id="screenshot"
+									accept="image/png,image/jpeg,image/gif,image/webp"
+									onchange={handleScreenshot}
+									required
+								/>
 								<p class="file-hint">PNG, JPEG, GIF, or WebP · Max 5MB</p>
 							</div>
 							{#if screenshotPreview}
@@ -219,7 +266,14 @@
 							</div>
 							<div class="form-group">
 								<label for="githubUsername">GitHub Username</label>
-								<input type="text" id="githubUsername" bind:value={githubUsername} required maxlength="100" placeholder="octocat" />
+								<input
+									type="text"
+									id="githubUsername"
+									bind:value={githubUsername}
+									required
+									maxlength="100"
+									placeholder="octocat"
+								/>
 							</div>
 						</div>
 
@@ -235,12 +289,27 @@
 
 						<div class="form-group">
 							<label for="addressLine1">Address Line 1</label>
-							<input type="text" id="addressLine1" bind:value={addressLine1} required maxlength="200" placeholder="123 Main St" />
+							<input
+								type="text"
+								id="addressLine1"
+								bind:value={addressLine1}
+								required
+								maxlength="200"
+								placeholder="123 Main St"
+							/>
 						</div>
 
 						<div class="form-group">
-							<label for="addressLine2">Address Line 2 <span class="optional">(optional)</span></label>
-							<input type="text" id="addressLine2" bind:value={addressLine2} maxlength="200" placeholder="Apt 4B" />
+							<label for="addressLine2">
+								Address Line 2 <span class="optional">(optional)</span>
+							</label>
+							<input
+								type="text"
+								id="addressLine2"
+								bind:value={addressLine2}
+								maxlength="200"
+								placeholder="Apt 4B"
+							/>
 						</div>
 
 						<div class="form-row">
@@ -250,7 +319,13 @@
 							</div>
 							<div class="form-group">
 								<label for="stateProvince">State / Province</label>
-								<input type="text" id="stateProvince" bind:value={stateProvince} required maxlength="100" />
+								<input
+									type="text"
+									id="stateProvince"
+									bind:value={stateProvince}
+									required
+									maxlength="100"
+								/>
 							</div>
 						</div>
 
@@ -261,7 +336,13 @@
 							</div>
 							<div class="form-group">
 								<label for="zipPostalCode">ZIP / Postal Code</label>
-								<input type="text" id="zipPostalCode" bind:value={zipPostalCode} required maxlength="20" />
+								<input
+									type="text"
+									id="zipPostalCode"
+									bind:value={zipPostalCode}
+									required
+									maxlength="20"
+								/>
 							</div>
 						</div>
 					</section>
@@ -270,18 +351,29 @@
 						<h2>Feedback</h2>
 
 						<div class="form-group">
-							<label for="howDidYouHear">How did you hear about this? <span class="optional">(optional)</span></label>
+							<label for="howDidYouHear">
+								How did you hear about this? <span class="optional">(optional)</span>
+							</label>
 							<input type="text" id="howDidYouHear" bind:value={howDidYouHear} maxlength="500" />
 						</div>
 
 						<div class="form-group">
-							<label for="doingWell">What are we doing well? <span class="optional">(optional)</span></label>
+							<label for="doingWell">
+								What are we doing well? <span class="optional">(optional)</span>
+							</label>
 							<textarea id="doingWell" bind:value={doingWell} maxlength="1000" rows="2"></textarea>
 						</div>
 
 						<div class="form-group">
-							<label for="improvements">How can we improve? <span class="optional">(optional)</span></label>
-							<textarea id="improvements" bind:value={improvements} maxlength="1000" rows="2"></textarea>
+							<label for="improvements">
+								How can we improve? <span class="optional">(optional)</span>
+							</label>
+							<textarea
+								id="improvements"
+								bind:value={improvements}
+								maxlength="1000"
+								rows="2"
+							></textarea>
 						</div>
 					</section>
 
