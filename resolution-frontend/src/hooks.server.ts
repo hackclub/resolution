@@ -12,6 +12,8 @@ const instanceBootedAt = Date.now();
 let requestsServed = 0;
 
 export const handle: Handle = async ({ event, resolve }) => {
+	if (event.url.pathname === '/up') return resolve(event);
+
 	const handlerStart = performance.now();
 	const isColdStart = requestsServed === 0;
 	requestsServed++;
