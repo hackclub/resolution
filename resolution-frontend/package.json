@@ -15,16 +15,16 @@
 		"knip": "knip"
 	},
 	"devDependencies": {
-		"@fontsource/kodchasan": "^5.3.1",
-		"@fontsource/patrick-hand": "^5.3.1",
+		"@fontsource/kodchasan": "^6.0.0",
+		"@fontsource/patrick-hand": "^6.0.0",
 		"@sveltejs/adapter-static": "^4.0.2",
-		"@sveltejs/kit": "^3.6.0",
+		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/node": "^26.6.12",
 		"@types/sanitize-html": "^2.16.2",
 		"github-slugger": "^2.0.0",
-		"knip": "^6.57.0",
-		"marked": "^18.4.2",
+		"knip": "^6.58.0",
+		"marked": "^18.4.4",
 		"oxfmt": "^0.84.0",
 		"oxlint": "^1.99.0",
 		"oxlint-tsgolint": "^7.1.2000",
@@ -32,7 +32,7 @@
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.5"
+		"vite": "^8.4.6"
 	},
 	"packageManager": "bun@1.5.0"
 }
